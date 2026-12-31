@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="복규상사 회의실">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2314213d'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='%23f59e0b' font-family='sans-serif' font-weight='900'%3E복%3C/text%3E%3C/svg%3E">
 <style>
 :root{
@@ -1759,6 +1761,11 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 else init();
 
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
 </script>
 </body>
 </html>
