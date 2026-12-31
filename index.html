@@ -476,6 +476,61 @@ function renderInline(t){
   return t;
 }
 
+function matchListItem(line){
+  var m=/^(\s*)([-*+]|\d+\.)\s+(.*)$/.exec(line);
+  if(!m) return null;
+  return {indent:m[1].length, ordered:/\d+\./.test(m[2]), text:m[3]};
+}
+
+function parseList(lines, start){
+  var first=matchListItem(lines[start]);
+  var baseIndent=first.indent;
+  var ordered=first.ordered;
+  var items=[];
+  var i=start, line, it;
+  while(i<lines.length){
+    line=lines[i];
+    if(!line || /^\s*$/.test(line) || /^\s*```/.test(line)) break;
+    it=matchListItem(line);
+    if(it){
+      if(it.indent > baseIndent){
+        if(items.length){
+          var sub=parseList(lines, i);
+          items[items.length-1].sub+=sub.html;
+          i=sub.next;
+          continue;
+        }
+        break;
+      }
+      if(it.indent < baseIndent || it.ordered !== ordered) break;
+      var text=it.text;
+      i++;
+      while(i<lines.length && !/^\s*$/.test(lines[i]) && !/^\s*```/.test(lines[i]) && !matchListItem(lines[i]) && /^\s{2,}\S/.test(lines[i])){
+        text+='\n'+lines[i].trim(); i++;
+      }
+      items.push({text:text, sub:''});
+      continue;
+    }
+    if(/^\s{2,}\S/.test(line) && items.length){
+      items[items.length-1].text+='\n'+line.trim(); i++; continue;
+    }
+    break;
+  }
+  var openTag=ordered?'ol':'ul';
+  var html='<'+openTag+'>'+items.map(function(x){
+    var task=/^\[( |x|X)\]\s+/.exec(x.text);
+    var li;
+    if(task){
+      li='<li class="task">'+(task[1]===' '?'☐':'☑')+' '+renderInline(esc(x.text.slice(task[0].length))).replace(/\n/g,'<br>')+'</li>';
+    } else {
+      li='<li>'+renderInline(esc(x.text)).replace(/\n/g,'<br>')+'</li>';
+    }
+    if(x.sub) li=li.replace(/<\/li>$/, x.sub+'</li>');
+    return li;
+  }).join('')+'</'+openTag+'>';
+  return {html:html, next:i};
+}
+
 function renderMarkdown(md){
   var src=String(md==null?'':md).replace(/\r\n?/g,'\n');
   var lines=src.split('\n');
@@ -507,23 +562,9 @@ function renderMarkdown(md){
       continue;
     }
     if(/^\s*([-*+]|\d+\.)\s+/.test(line)){
-      var ordered=/^\s*\d+\.\s+/.test(line);
-      var sameKind=function(s){ return /^\s*\d+\.\s+/.test(s)===ordered; };
-      var items=[];
-      while(i<lines.length && /^\s*([-*+]|\d+\.)\s+/.test(lines[i]) && sameKind(lines[i])){
-        var it=lines[i].replace(/^\s*([-*+]|\d+\.)\s+/,''); i++;
-        while(i<lines.length && /^\s{2,}\S/.test(lines[i]) && !/^\s*([-*+]|\d+\.)\s+/.test(lines[i]) && !/^\s*```/.test(lines[i])){
-          it+='\n'+lines[i].trim(); i++;
-        }
-        var task=/^\[( |x|X)\]\s+/.exec(it);
-        if(task){
-          it=it.slice(task[0].length);
-          items.push('<li class="task">'+(task[1]===' '?'☐':'☑')+' '+renderInline(esc(it)).replace(/\n/g,'<br>')+'</li>');
-        } else {
-          items.push('<li>'+renderInline(esc(it)).replace(/\n/g,'<br>')+'</li>');
-        }
-      }
-      out.push((ordered?'<ol>':'<ul>')+items.join('')+(ordered?'</ol>':'</ul>'));
+      var lr=parseList(lines, i);
+      out.push(lr.html);
+      i=lr.next;
       continue;
     }
     var para=[];
@@ -978,6 +1019,9 @@ function route(){
   } else if((m=h.match(/^#\/issue\/(\d+)/))){
     setTab('meetings');
     openIssue(+m[1]);
+    fetchIssues(false).then(function(e){
+      if(e) showError(e,'회의록',state.issues.length>0,state.issuesAt);
+    });
   } else {
     setTab('meetings');
     document.body.classList.remove('thread-open');
