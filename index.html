@@ -241,6 +241,7 @@ body[data-tab="work"] .work-pane{display:block}
 .md h2{font-size:19px} .md h3{font-size:17px} .md h4{font-size:15.5px} .md h5,.md h6{font-size:14.5px; color:var(--ink-2)}
 .md ul,.md ol{margin:.45em 0; padding-left:1.35em}
 .md li{margin:.22em 0}
+.md li.task{list-style:none; margin-left:-1.15em}
 .md blockquote{margin:.55em 0; padding:4px 12px; border-left:3px solid var(--line-2); color:var(--ink-2); background:var(--card-2); border-radius:0 8px 8px 0}
 .md hr{border:0; border-top:1px solid var(--line); margin:.9em 0}
 .md code{font-family:var(--mono); font-size:.88em; background:#efede5; padding:1.5px 5.5px; border-radius:6px; word-break:break-word}
@@ -507,13 +508,20 @@ function renderMarkdown(md){
     }
     if(/^\s*([-*+]|\d+\.)\s+/.test(line)){
       var ordered=/^\s*\d+\.\s+/.test(line);
+      var sameKind=function(s){ return /^\s*\d+\.\s+/.test(s)===ordered; };
       var items=[];
-      while(i<lines.length && /^\s*([-*+]|\d+\.)\s+/.test(lines[i])){
+      while(i<lines.length && /^\s*([-*+]|\d+\.)\s+/.test(lines[i]) && sameKind(lines[i])){
         var it=lines[i].replace(/^\s*([-*+]|\d+\.)\s+/,''); i++;
         while(i<lines.length && /^\s{2,}\S/.test(lines[i]) && !/^\s*([-*+]|\d+\.)\s+/.test(lines[i]) && !/^\s*```/.test(lines[i])){
           it+='\n'+lines[i].trim(); i++;
         }
-        items.push('<li>'+renderInline(esc(it)).replace(/\n/g,'<br>')+'</li>');
+        var task=/^\[( |x|X)\]\s+/.exec(it);
+        if(task){
+          it=it.slice(task[0].length);
+          items.push('<li class="task">'+(task[1]===' '?'☐':'☑')+' '+renderInline(esc(it)).replace(/\n/g,'<br>')+'</li>');
+        } else {
+          items.push('<li>'+renderInline(esc(it)).replace(/\n/g,'<br>')+'</li>');
+        }
       }
       out.push((ordered?'<ol>':'<ul>')+items.join('')+(ordered?'</ol>':'</ul>'));
       continue;
@@ -974,6 +982,7 @@ function route(){
     setTab('meetings');
     document.body.classList.remove('thread-open');
     renderIssueList();
+    renderThread();
     refreshCurrent(false);
   }
 }
