@@ -683,6 +683,8 @@ function showError(err, what, hasCache, cacheAt){
   b.innerHTML='<div class="banner-in"><span>'+msg+'</span><button type="button" class="b-retry">다시 시도</button></div>';
   var btn=b.querySelector('.b-retry');
   if(btn) btn.addEventListener('click', function(){ refreshCurrent(true); });
+  renderIssueList();
+  renderWork();
 }
 function hideBanner(){
   state.error=null;
