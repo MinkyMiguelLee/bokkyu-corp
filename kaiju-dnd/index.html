@@ -10,6 +10,10 @@
 <body>
 <main id="app">
   <header id="hud">
+    <div class="hud-who">
+      <img id="portrait" src="./assets/portrait-survivor.png" alt="생존자 초상" width="40" height="40">
+      <span id="preset-label">생존자</span>
+    </div>
     <div class="hud-stats" id="hud-stats"></div>
     <div class="hud-right">
       <span id="engine-chip" class="chip">Mock GM</span>
@@ -18,7 +22,11 @@
   </header>
 
   <section id="scene" data-mood="tense">
-    <div id="scene-art"><span id="scene-label">폐허 거리</span><span id="enemy-label" hidden></span></div>
+    <div id="scene-art">
+      <img id="scene-img" src="./assets/scene-ruined_street.webp" alt="">
+      <img id="enemy-img" alt="" hidden>
+      <span id="scene-label">폐허 거리</span><span id="enemy-label" hidden></span>
+    </div>
     <div id="quest" hidden></div>
   </section>
 
@@ -27,7 +35,7 @@
   <section id="choices"></section>
 
   <form id="input-row">
-    <span id="dice" title="d20">d20</span>
+    <span id="dice" title="d20"><img id="dice-icon" src="./assets/icon-dice.png" alt="d20"><span id="dice-num">d20</span></span>
     <input id="free-input" type="text" placeholder="자유 행동 입력…" autocomplete="off" maxlength="200">
     <button type="submit">행동</button>
   </form>
@@ -49,10 +57,23 @@
     <button id="btn-spike" type="button">CORS 스파이크 실행</button>
   </div>
   <pre id="spike-out" hidden></pre>
+  <h3>세이브</h3>
+  <p class="note">세이브 JSON에는 게임 상태만 담기며 API 키는 포함되지 않습니다.</p>
+  <div class="row btns">
+    <button id="btn-export" type="button">세이브 내보내기</button>
+    <button id="btn-import" type="button">세이브 가져오기</button>
+    <input type="file" id="import-file" accept="application/json,.json" hidden>
+  </div>
   <div class="row btns">
     <button id="btn-reset" type="button">게임 처음부터</button>
     <button id="btn-close-settings" type="button">닫기</button>
   </div>
+</dialog>
+
+<dialog id="preset-dialog">
+  <h2>생존자를 고르세요</h2>
+  <p class="note">프리셋마다 능력치와 시작 자원이 다릅니다.</p>
+  <div id="preset-list"></div>
 </dialog>
 
 <div id="toast" hidden></div>

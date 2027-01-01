@@ -1,5 +1,5 @@
 // GM 응답 검증·정규화 — 검증 통과 전에는 세이브에 아무것도 쓰지 않는다(턴 단위 트랜잭션)
-import { SCENES, ENEMIES, STATS, MOODS, DELTA_CLAMP } from './config.js';
+import { SCENES, ENEMIES, STATS, MOODS, DELTA_CLAMP, PRESETS } from './config.js';
 
 const clampInt = (v, max) => {
   const n = Number.isFinite(v) ? Math.round(v) : 0;
@@ -70,4 +70,46 @@ export function extractJson(text) {
   const start = body.indexOf('{'), end = body.lastIndexOf('}');
   if (start < 0 || end <= start) return null;
   try { return JSON.parse(body.slice(start, end + 1)); } catch { return null; }
+}
+
+// 세이브 가져오기 검증 — 알려진 필드만 골라 클램프한다(API 키 등 외부 필드는 버려진다)
+// raw: { app, version, state, history } 또는 state 객체 자체
+// 반환: { ok:true, state, history } | { ok:false, error }
+const clampRange = (v, lo, hi, fb) => Number.isFinite(v)
+  ? Math.max(lo, Math.min(hi, Math.round(v))) : fb;
+export function validateSave(raw) {
+  if (!raw || typeof raw !== 'object') return { ok: false, error: '세이브 JSON이 객체가 아닙니다' };
+  const src = (raw.state && typeof raw.state === 'object') ? raw.state : raw;
+  if (!Object.hasOwn(SCENES, src.scene_id) && !Number.isFinite(src.turn)) {
+    return { ok: false, error: '괴수 D&D 세이브 형식이 아닙니다' };
+  }
+  const preset = Object.hasOwn(PRESETS, src.preset) ? src.preset : 'mechanic';
+  const base = PRESETS[preset];
+  const stats = {};
+  for (const k of Object.keys(STATS)) stats[k] = clampRange(src.stats?.[k], -2, 5, base.stats[k]);
+  const hpMax = clampRange(src.hpMax, 1, 30, base.hpMax);
+  const sanMax = clampRange(src.sanMax, 1, 30, base.sanMax);
+  const state = {
+    preset,
+    turn: clampRange(src.turn, 0, 9999, 0),
+    scene_id: Object.hasOwn(SCENES, src.scene_id) ? src.scene_id : 'ruined_street',
+    enemy_id: Object.hasOwn(ENEMIES, src.enemy_id) ? src.enemy_id : null,
+    mood: MOODS.includes(src.mood) ? src.mood : 'tense',
+    quest: typeof src.quest === 'string' && src.quest.trim() ? src.quest.trim().slice(0, 120) : null,
+    stats,
+    hp: clampRange(src.hp, 0, hpMax, hpMax), hpMax,
+    san: clampRange(src.san, 0, sanMax, sanMax), sanMax,
+    fatigue: clampRange(src.fatigue, 0, 6, 0),
+    food: clampRange(src.food, 0, 99, 0), ammo: clampRange(src.ammo, 0, 99, 0),
+    parts: clampRange(src.parts, 0, 99, 0), meds: clampRange(src.meds, 0, 99, 0),
+    flags: Array.isArray(src.flags)
+      ? src.flags.filter(f => typeof f === 'string' && f.trim()).map(f => f.trim().slice(0, 40)).slice(0, 50) : [],
+    game_over: src.game_over === true,
+  };
+  const history = Array.isArray(raw.history)
+    ? raw.history.filter(h => h && (h.role === 'user' || h.role === 'assistant')
+        && typeof h.content === 'string')
+        .map(h => ({ role: h.role, content: h.content.slice(0, 600) })).slice(-12)
+    : [];
+  return { ok: true, state, history };
 }

@@ -1,5 +1,5 @@
 // 복규상회 1호 프로젝트 — 괴수 아포칼립스 1인용 AI D&D
-// Step 2a: 모델 체인·화이트리스트·스키마 상수 (단일 고정 지점)
+// Step 2b: 모델 체인·화이트리스트·에셋·프리셋 상수 (단일 고정 지점)
 
 export const STORAGE_PREFIX = 'kaiju-dnd:';
 
@@ -17,15 +17,43 @@ export const MODEL_CHAIN = [
 
 // 씬·괴수 화이트리스트 — GM이 지어낸 ID는 폴백 처리 (scene: 현재 씬 유지, enemy: null)
 export const SCENES = {
-  ruined_street: { label: '폐허 거리', asset: 'assets/scene-ruined-street.webp' },
+  ruined_street: { label: '폐허 거리', asset: 'assets/scene-ruined_street.webp' },
   subway:        { label: '지하철역',  asset: 'assets/scene-subway.webp' },
   rooftop:       { label: '옥상',      asset: 'assets/scene-rooftop.webp' },
   shelter:       { label: '대피소',    asset: 'assets/scene-shelter.webp' },
 };
 export const ENEMIES = {
   swarm:   { label: '소형 괴수 무리', asset: 'assets/enemy-swarm.png' },
-  stalker: { label: '중형 괴수',      asset: 'assets/enemy-stalker.png' },
-  titan:   { label: '거대 괴수',      asset: 'assets/enemy-titan.png' },
+  stalker: { label: '중형 괴수',      asset: 'assets/enemy-mid.png' },
+  titan:   { label: '거대 괴수',      asset: 'assets/enemy-colossus.png' },
+};
+
+// Step 2b 에셋 연결 — 윤자 과장 1차 픽셀 에셋 16종 (bfad539)
+export const PORTRAIT = 'assets/portrait-survivor.png';
+export const ICONS = {
+  hp: 'assets/icon-hp.png', san: 'assets/icon-san.png',
+  fatigue: 'assets/icon-fatigue.png', food: 'assets/icon-food.png',
+  ammo: 'assets/icon-ammo.png', parts: 'assets/icon-parts.png',
+  meds: 'assets/icon-meds.png', dice: 'assets/icon-dice.png',
+};
+
+// 캐릭터 프리셋 3종 — 선택 시 스탯·자원 초기값이 달라진다
+export const PRESETS = {
+  rescuer: {
+    label: '구조대원', desc: '무너진 건물에서 사람을 끌어내던 손. 튼튼하고 담력이 세다.',
+    stats: { str: 2, dex: 1, int: 0, wil: 2 },
+    hp: 16, hpMax: 16, san: 10, sanMax: 10, food: 3, ammo: 4, parts: 0, meds: 2,
+  },
+  mechanic: {
+    label: '정비공', desc: '발전기와 차량을 살려내던 손. 부품과 탄약이 넉넉하다.',
+    stats: { str: 1, dex: 2, int: 2, wil: 0 },
+    hp: 13, hpMax: 13, san: 10, sanMax: 10, food: 2, ammo: 6, parts: 3, meds: 1,
+  },
+  archivist: {
+    label: '기록자', desc: '괴수의 이동 패턴을 기록하던 눈. 지식과 이성이 강하다.',
+    stats: { str: 0, dex: 1, int: 3, wil: 2 },
+    hp: 11, hpMax: 11, san: 13, sanMax: 13, food: 2, ammo: 2, parts: 1, meds: 1,
+  },
 };
 
 export const STATS = { str: '근력', dex: '민첩', int: '지식', wil: '담력' };
