@@ -1,6 +1,6 @@
-// Step 2a 앱 셸 — Mock GM 전 흐름 + 실제 GM 어댑터 연결 (룰 엔진·세이브 고도화는 Step 2b)
-import { SCENES, ENEMIES, STATS, STORAGE_PREFIX } from './config.js';
-import { validateTurn } from './schema.js';
+// Step 2b 앱 셸 — 에셋 16종 연결 + 프리셋 3종 + 세이브 내보내기/가져오기
+import { SCENES, ENEMIES, STATS, STORAGE_PREFIX, ICONS, PORTRAIT, PRESETS } from './config.js';
+import { validateTurn, validateSave } from './schema.js';
 import { createMockGm } from './mock-gm.js';
 import { createGmAdapter, GmError } from './gm-adapter.js';
 
@@ -11,14 +11,19 @@ const ls = {
   del(k) { try { localStorage.removeItem(STORAGE_PREFIX + k); } catch {} },
 };
 
-const freshState = () => ({
-  turn: 0, scene_id: 'ruined_street', enemy_id: null, quest: null,
-  stats: { str: 1, dex: 2, int: 1, wil: 0 },
-  hp: 13, hpMax: 13, san: 10, sanMax: 10, fatigue: 0,
-  food: 2, ammo: 6, parts: 0, meds: 1, flags: [], game_over: false,
-});
+const freshState = (preset = 'mechanic') => {
+  const base = PRESETS[preset] || PRESETS.mechanic;
+  return {
+    preset, turn: 0, scene_id: 'ruined_street', enemy_id: null, quest: null, mood: 'tense',
+    stats: { ...base.stats },
+    hp: base.hp, hpMax: base.hpMax, san: base.san, sanMax: base.sanMax, fatigue: 0,
+    food: base.food, ammo: base.ammo, parts: base.parts, meds: base.meds,
+    flags: [], game_over: false,
+  };
+};
 
-let state = ls.get('save:v1') || freshState();
+const savedState = ls.get('save:v1');
+let state = savedState || freshState();
 let history = ls.get('history:v1', []);
 const mock = createMockGm();
 const adapter = createGmAdapter({ storage: localStorage });
@@ -34,17 +39,28 @@ function toast(msg) {
 
 function renderHud() {
   const low = v => (v <= 3 ? ' class="low"' : '');
+  const item = (key, label, value, cls = '') =>
+    `<span><img src="./${ICONS[key]}" alt="">${label} <b${cls}>${value}</b></span>`;
   $('hud-stats').innerHTML =
-    `<span>HP <b${low(state.hp)}>${state.hp}/${state.hpMax}</b></span>` +
-    `<span>이성 <b${low(state.san)}>${state.san}/${state.sanMax}</b></span>` +
-    `<span>피로 <b>${state.fatigue}</b></span>` +
-    `<span>식량 <b>${state.food}</b></span><span>탄약 <b>${state.ammo}</b></span>` +
-    `<span>부품 <b>${state.parts}</b></span><span>의약품 <b>${state.meds}</b></span>`;
+    item('hp', 'HP', `${state.hp}/${state.hpMax}`, low(state.hp)) +
+    item('san', '이성', `${state.san}/${state.sanMax}`, low(state.san)) +
+    item('fatigue', '피로', state.fatigue) +
+    item('food', '식량', state.food) + item('ammo', '탄약', state.ammo) +
+    item('parts', '부품', state.parts) + item('meds', '의약품', state.meds);
+  $('portrait').src = `./${PORTRAIT}`;
+  $('preset-label').textContent = PRESETS[state.preset]?.label || '생존자';
   $('scene').dataset.mood = state.mood || 'tense';
-  $('scene-label').textContent = SCENES[state.scene_id]?.label || state.scene_id;
+  const scene = SCENES[state.scene_id];
+  $('scene-label').textContent = scene?.label || state.scene_id;
+  if (scene) $('scene-img').src = `./${scene.asset}`;
   const enemy = ENEMIES[state.enemy_id];
   $('enemy-label').hidden = !enemy;
-  if (enemy) $('enemy-label').textContent = `⚠ ${enemy.label}`;
+  $('enemy-img').hidden = !enemy;
+  if (enemy) {
+    $('enemy-label').textContent = `⚠ ${enemy.label}`;
+    $('enemy-img').src = `./${enemy.asset}`;
+    $('enemy-img').alt = enemy.label;
+  }
   $('quest').hidden = !state.quest;
   if (state.quest) $('quest').textContent = `목표: ${state.quest}`;
 }
@@ -95,7 +111,7 @@ async function rollDice(choice) {
   const natural = 1 + Math.floor(Math.random() * 20);
   const mod = state.stats[choice.stat] ?? 0;
   const total = natural + mod;
-  dice.classList.remove('rolling'); dice.textContent = natural;
+  dice.classList.remove('rolling'); $('dice-num').textContent = natural;
   const roll = { stat: choice.stat, dc: choice.dc, natural, mod, total, success: total >= choice.dc };
   addLog(`🎲 ${STATS[choice.stat]} 판정: d20=${natural} ${mod >= 0 ? '+' : ''}${mod} = ${total} vs DC ${choice.dc} → ` +
     (natural === 20 ? '대성공!' : natural === 1 ? '대실패!' : roll.success ? '성공' : '실패'), 'roll');
@@ -143,7 +159,11 @@ async function takeTurn(action, choice = null) {
     addLog(e instanceof GmError ? e.message : `오류: ${e.message}`, 'error');
     if (e instanceof GmError && e.kind === 'auth') $('settings').showModal();
     renderChoices(choice ? [choice] : []);
-  } finally { busy = false; }
+  } finally {
+    busy = false;
+    // 렌더 시점(busy=true)에 비활성화된 선택지를 다시 활성화한다
+    document.querySelectorAll('#choices button').forEach(b => { b.disabled = state.game_over; });
+  }
 }
 
 // 설정
@@ -175,10 +195,65 @@ $('btn-spike').addEventListener('click', async () => {
   ).join('\n');
 });
 $('btn-reset').addEventListener('click', () => {
-  state = freshState(); history = []; mock.reset();
-  ls.set('save:v1', state); ls.set('history:v1', history);
-  $('log').innerHTML = ''; $('settings').close(); start();
+  $('settings').close(); showPresetPicker();
 });
+
+// 세이브 내보내기/가져오기 — API 키는 포함하지 않는다
+$('btn-export').addEventListener('click', () => {
+  const payload = { app: 'kaiju-dnd', version: 1, exported_at: new Date().toISOString(), state, history };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `kaiju-dnd-save-turn${state.turn}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('세이브를 내보냈습니다 (API 키 미포함)');
+});
+$('btn-import').addEventListener('click', () => $('import-file').click());
+$('import-file').addEventListener('change', async e => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const raw = JSON.parse(await file.text());
+    const checked = validateSave(raw);
+    if (!checked.ok) throw new Error(checked.error);
+    state = checked.state; history = checked.history; mock.reset();
+    ls.set('save:v1', state); ls.set('history:v1', history);
+    $('log').innerHTML = ''; $('settings').close();
+    renderHud();
+    addLog(`세이브를 가져왔습니다. (${PRESETS[state.preset].label}, 턴 ${state.turn})`, 'system');
+    renderChoices(state.game_over ? [] : [{ label: '주변을 살피며 계속 나아간다', stat: 'dex', dc: 11 }]);
+    toast('세이브를 가져왔습니다');
+  } catch (err) {
+    // 검증 실패 시 현재 상태 무변경
+    toast(`가져오기 실패: ${err.message}`);
+    addLog(`세이브 가져오기 실패: ${err.message}. 현재 게임은 그대로입니다.`, 'error');
+  }
+});
+
+// 프리셋 선택
+function showPresetPicker() {
+  const list = $('preset-list'); list.innerHTML = '';
+  for (const [id, preset] of Object.entries(PRESETS)) {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'preset-card'; btn.dataset.preset = id;
+    const stats = Object.entries(preset.stats)
+      .map(([k, v]) => `${STATS[k]} ${v >= 0 ? '+' : ''}${v}`).join(' · ');
+    btn.innerHTML = `<img src="./${PORTRAIT}" alt=""><span><b>${preset.label}</b>` +
+      `<p>${preset.desc}</p>` +
+      `<span class="preset-stats">${stats} · HP ${preset.hpMax} · 이성 ${preset.sanMax} · ` +
+      `식량 ${preset.food} · 탄약 ${preset.ammo} · 부품 ${preset.parts} · 의약품 ${preset.meds}</span></span>`;
+    btn.addEventListener('click', () => {
+      state = freshState(id); history = []; mock.reset();
+      ls.set('save:v1', state); ls.set('history:v1', history);
+      $('log').innerHTML = ''; $('preset-dialog').close();
+      start();
+    });
+    list.appendChild(btn);
+  }
+  $('preset-dialog').showModal();
+}
 $('input-row').addEventListener('submit', e => {
   e.preventDefault();
   const v = $('free-input').value.trim();
@@ -189,6 +264,7 @@ $('input-row').addEventListener('submit', e => {
 
 function start() {
   syncSettings(); renderHud();
+  if (!ls.get('save:v1')) { showPresetPicker(); return; }
   if (state.turn === 0) {
     addLog('괴수 아포칼립스 — 1인용 AI D&D에 오신 것을 환영합니다. ' +
       (mockMode() ? '지금은 Mock GM 모드입니다. 키 없이 바로 시작할 수 있습니다.' : 'AI GM 모드입니다.'), 'system');

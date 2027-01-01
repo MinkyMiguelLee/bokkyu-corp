@@ -1,6 +1,8 @@
-// Step 2a 단위 테스트 — node kaiju-dnd/tests/run.mjs
+// Step 2b 단위 테스트 — node kaiju-dnd/tests/run.mjs
 import assert from 'node:assert';
-import { validateTurn, extractJson } from '../js/schema.js';
+import { validateTurn, extractJson, validateSave } from '../js/schema.js';
+import { SCENES, ENEMIES, ICONS, PORTRAIT, PRESETS } from '../js/config.js';
+import { existsSync } from 'node:fs';
 import { createMockGm } from '../js/mock-gm.js';
 import { createGmAdapter, GmError } from '../js/gm-adapter.js';
 
@@ -98,6 +100,40 @@ await ok('어댑터: 키 없으면 no_key 에러', async () => {
   await assert.rejects(
     adapter.nextTurn({ keys: { groq: '', gemini: '' }, state, history: [], action: '간다' }),
     e => e instanceof GmError && e.kind === 'no_key');
+});
+
+await ok('에셋: 16종 경로가 실제 파일과 일치', () => {
+  const assets = [...Object.values(SCENES), ...Object.values(ENEMIES)].map(x => x.asset)
+    .concat(Object.values(ICONS), [PORTRAIT]);
+  assert.equal(assets.length, 16);
+  for (const a of assets) assert.ok(existsSync(new URL(`../${a}`, import.meta.url)), a);
+});
+await ok('프리셋: 3종 스탯·자원 차별화', () => {
+  assert.deepEqual(Object.keys(PRESETS), ['rescuer', 'mechanic', 'archivist']);
+  assert.ok(PRESETS.rescuer.hpMax > PRESETS.archivist.hpMax);
+  assert.ok(PRESETS.archivist.stats.int > PRESETS.rescuer.stats.int);
+  assert.ok(PRESETS.mechanic.parts > PRESETS.rescuer.parts);
+});
+await ok('세이브 검증: 클램프 + 화이트리스트 + 키 필드 제거', () => {
+  const r = validateSave({ app: 'kaiju-dnd', version: 1,
+    state: { preset: 'rescuer', turn: 5, scene_id: 'moon', enemy_id: 'godzilla',
+      hp: 999, hpMax: 16, san: -3, sanMax: 10, food: 500, stats: { str: 99 },
+      flags: ['a', 1], 'groq-key': 'secret' },
+    history: [{ role: 'user', content: '간다' }, { role: 'system', content: 'x' }] });
+  assert.equal(r.ok, true);
+  assert.equal(r.state.scene_id, 'ruined_street');
+  assert.equal(r.state.enemy_id, null);
+  assert.equal(r.state.hp, 16);
+  assert.equal(r.state.san, 0);
+  assert.equal(r.state.food, 99);
+  assert.equal(r.state.stats.str, 5);
+  assert.equal(JSON.stringify(r).includes('secret'), false);
+  assert.equal(r.history.length, 1);
+});
+await ok('세이브 검증: 잘못된 형식 거부', () => {
+  assert.equal(validateSave(null).ok, false);
+  assert.equal(validateSave({ hello: 1 }).ok, false);
+  assert.equal(validateSave('text').ok, false);
 });
 
 console.log(`\n${passed} tests passed`);
