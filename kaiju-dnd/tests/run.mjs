@@ -1,0 +1,103 @@
+// Step 2a 단위 테스트 — node kaiju-dnd/tests/run.mjs
+import assert from 'node:assert';
+import { validateTurn, extractJson } from '../js/schema.js';
+import { createMockGm } from '../js/mock-gm.js';
+import { createGmAdapter, GmError } from '../js/gm-adapter.js';
+
+let passed = 0;
+const ok = (name, fn) => Promise.resolve().then(fn).then(() => { passed++; console.log(`ok - ${name}`); });
+
+const baseTurn = {
+  narration: 'x'.repeat(150), scene_id: 'subway', enemy_id: 'swarm', mood: 'danger',
+  check_request: null,
+  state_delta: { hp: -99, san: 0, fatigue: 0, food: 0, ammo: 0, parts: 0, meds: 0, flags_add: ['a'] },
+  choices: [{ label: '달린다', stat: 'dex', dc: 14 }],
+  quest_update: null, game_over: false,
+};
+
+await ok('스키마: 델타 클램프 + 화이트리스트 통과', () => {
+  const r = validateTurn(baseTurn, { scene_id: 'rooftop' });
+  assert.equal(r.ok, true);
+  assert.equal(r.turn.state_delta.hp, -6);
+  assert.equal(r.turn.enemy_id, 'swarm');
+});
+await ok('스키마: 미등록 enemy_id는 null, scene_id는 현재 씬 폴백', () => {
+  const r = validateTurn({ ...baseTurn, scene_id: 'moon', enemy_id: 'godzilla' }, { scene_id: 'rooftop' });
+  assert.equal(r.turn.scene_id, 'rooftop');
+  assert.equal(r.turn.enemy_id, null);
+});
+await ok('스키마: 긴 narration도 통과(상한 600자), 빈 narration 거부', () => {
+  assert.equal(validateTurn({ ...baseTurn, narration: '가'.repeat(900) }).turn.narration.length, 600);
+  assert.equal(validateTurn({ ...baseTurn, narration: ' ' }).ok, false);
+  assert.equal(validateTurn({ ...baseTurn, choices: [] }).ok, false);
+});
+await ok('extractJson: 코드펜스·잡담 방어', () => {
+  assert.deepEqual(extractJson('설명\n```json\n{"a":1}\n```'), { a: 1 });
+  assert.equal(extractJson('JSON 없음'), null);
+});
+await ok('Mock GM: 6턴 전부 스키마 통과 + 선택지 3개', async () => {
+  const mock = createMockGm();
+  for (let i = 0; i < 6; i++) {
+    const raw = await mock.nextTurn({ roll: i === 1 ? { natural: 20, success: true } : null });
+    const r = validateTurn(raw, {});
+    assert.equal(r.ok, true, `turn ${i}: ${r.error}`);
+    assert.equal(r.turn.choices.length, 3);
+  }
+});
+
+// 어댑터 폴백 테스트용 가짜 fetch/스토리지
+const memStorage = () => { const m = new Map(); return {
+  getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; };
+const state = { scene_id: 'ruined_street', enemy_id: null, turn: 0, hp: 13, san: 10,
+  fatigue: 0, food: 2, ammo: 6, parts: 0, meds: 1, stats: {}, flags: [], quest: null };
+const gmResponse = (status, headers = {}) => ({
+  status, ok: status >= 200 && status < 300,
+  headers: { get: k => headers[k.toLowerCase()] ?? null },
+  json: async () => ({ choices: [{ message: { content: JSON.stringify(baseTurn) } }] }),
+});
+
+await ok('어댑터: Groq 429 → 다음 모델 폴백 + 쿨다운 기록', async () => {
+  const calls = [];
+  const fetchFn = async (url, opts) => {
+    const model = JSON.parse(opts.body).model; calls.push(model);
+    return model === 'openai/gpt-oss-120b'
+      ? gmResponse(429, { 'retry-after': '600' }) : gmResponse(200, { 'x-ratelimit-remaining-requests': '73' });
+  };
+  const storage = memStorage();
+  const adapter = createGmAdapter({ fetchFn, storage });
+  const out = await adapter.nextTurn({ keys: { groq: 'k', gemini: '' }, state, history: [], action: '간다' });
+  assert.deepEqual(calls, ['openai/gpt-oss-120b', 'openai/gpt-oss-20b']);
+  assert.equal(out.engine.model, 'openai/gpt-oss-20b');
+  assert.equal(out.rate.remainingRequests, '73');
+  assert.ok(storage.getItem('kaiju-dnd:cooldowns').includes('gpt-oss-120b'));
+});
+await ok('어댑터: Groq 전부 429 → Gemini 폴백', async () => {
+  const fetchFn = async url => url.includes('groq') ? gmResponse(429) : gmResponse(200);
+  const adapter = createGmAdapter({ fetchFn, storage: memStorage() });
+  const out = await adapter.nextTurn({ keys: { groq: 'k', gemini: 'k' }, state, history: [], action: '간다' });
+  assert.equal(out.engine.provider, 'gemini');
+});
+await ok('어댑터: 401은 폴백 없이 auth 에러', async () => {
+  let calls = 0;
+  const fetchFn = async () => { calls++; return gmResponse(401); };
+  const adapter = createGmAdapter({ fetchFn, storage: memStorage() });
+  await assert.rejects(
+    adapter.nextTurn({ keys: { groq: 'bad', gemini: 'k' }, state, history: [], action: '간다' }),
+    e => e instanceof GmError && e.kind === 'auth');
+  assert.equal(calls, 1);
+});
+await ok('어댑터: 5xx 같은 모델 1회 재시도 후 성공', async () => {
+  let n = 0;
+  const fetchFn = async () => (++n === 1 ? gmResponse(503) : gmResponse(200));
+  const adapter = createGmAdapter({ fetchFn, storage: memStorage() });
+  const out = await adapter.nextTurn({ keys: { groq: 'k', gemini: '' }, state, history: [], action: '간다' });
+  assert.equal(n, 2); assert.equal(out.engine.model, 'openai/gpt-oss-120b');
+});
+await ok('어댑터: 키 없으면 no_key 에러', async () => {
+  const adapter = createGmAdapter({ fetchFn: async () => gmResponse(200), storage: memStorage() });
+  await assert.rejects(
+    adapter.nextTurn({ keys: { groq: '', gemini: '' }, state, history: [], action: '간다' }),
+    e => e instanceof GmError && e.kind === 'no_key');
+});
+
+console.log(`\n${passed} tests passed`);

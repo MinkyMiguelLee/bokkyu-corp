@@ -1,0 +1,108 @@
+/* 다크 터미널 톤 통일 (탁한 회녹·네이비 + 호박 경보등), 모바일 390x844 우선 */
+:root {
+  --bg: #0c1110; --panel: #131a18; --line: #26332e;
+  --text: #d8e2dc; --muted: #8fa398; --amber: #e8a33d; --red: #d9534a; --teal: #4fb3a9;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: "NeoDunggeunmo", "Apple SD Gothic Neo", system-ui, sans-serif;
+  display: flex; justify-content: center;
+}
+#app {
+  width: 100%; max-width: 720px; height: 100dvh;
+  display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) 12px calc(10px + env(safe-area-inset-bottom));
+  gap: 8px;
+}
+#hud {
+  min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  border-bottom: 1px solid var(--line); padding: 6px 0;
+}
+.hud-stats { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; }
+.hud-stats b { color: var(--amber); font-weight: 600; }
+.hud-stats .low { color: var(--red); }
+.hud-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.chip {
+  font-size: 11px; color: var(--teal); border: 1px solid var(--teal);
+  border-radius: 999px; padding: 2px 8px; white-space: nowrap;
+}
+button {
+  background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 14px; cursor: pointer;
+}
+button:active { border-color: var(--amber); }
+button:disabled { opacity: .45; cursor: default; }
+
+#scene { position: relative; }
+#scene-art {
+  aspect-ratio: 16 / 10; max-height: 240px; width: 100%;
+  border: 1px solid var(--line); border-radius: 10px;
+  background:
+    radial-gradient(ellipse 60% 40% at 78% 18%, rgba(232,163,61,.28), transparent 70%),
+    linear-gradient(180deg, #1a2422 0%, #10161f 55%, #0a0f0d 100%);
+  display: flex; align-items: flex-end; justify-content: space-between; padding: 10px 12px;
+}
+#scene[data-mood="danger"] #scene-art {
+  background:
+    radial-gradient(ellipse 60% 40% at 78% 18%, rgba(217,83,74,.32), transparent 70%),
+    linear-gradient(180deg, #241a1a 0%, #16101a 55%, #0d0a0a 100%);
+}
+#scene[data-mood="relief"] #scene-art {
+  background:
+    radial-gradient(ellipse 60% 40% at 78% 18%, rgba(79,179,169,.25), transparent 70%),
+    linear-gradient(180deg, #16211d 0%, #0f1a16 55%, #0a100d 100%);
+}
+#scene-label { font-size: 15px; color: var(--text); text-shadow: 0 1px 4px #000; }
+#enemy-label { font-size: 13px; color: var(--red); text-shadow: 0 1px 4px #000; }
+#quest {
+  margin-top: 6px; font-size: 13px; color: var(--amber);
+  border-left: 3px solid var(--amber); padding: 2px 8px;
+}
+
+#log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px 2px; }
+.entry { line-height: 1.65; font-size: 15px; overflow-wrap: anywhere; }
+.entry.player { color: var(--teal); }
+.entry.roll { color: var(--amber); font-size: 13px; }
+.entry.system { color: var(--muted); font-size: 13px; }
+.entry.error { color: var(--red); font-size: 14px; }
+
+#choices { display: flex; flex-direction: column; gap: 6px; }
+#choices button { text-align: left; padding: 11px 12px; }
+#choices .check { color: var(--amber); font-size: 12px; margin-left: 6px; }
+
+#input-row { display: flex; gap: 6px; align-items: center; }
+#dice {
+  width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center;
+  border: 1px solid var(--amber); color: var(--amber); border-radius: 8px; font-size: 13px;
+}
+#dice.rolling { animation: shake .45s steps(6) infinite; }
+@keyframes shake { 25% { transform: translate(1px,-1px) rotate(4deg); } 75% { transform: translate(-1px,1px) rotate(-4deg); } }
+#free-input {
+  flex: 1; min-width: 0; height: 44px; background: var(--panel); color: var(--text);
+  border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; font: inherit; font-size: 15px;
+}
+
+dialog {
+  background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: 12px; width: min(92vw, 420px); padding: 18px;
+}
+dialog::backdrop { background: rgba(0,0,0,.6); }
+dialog h2 { margin: 0 0 12px; font-size: 17px; }
+dialog label { display: block; margin: 10px 0; font-size: 14px; }
+dialog input[type="password"] {
+  width: 100%; margin-top: 4px; height: 40px; background: var(--bg); color: var(--text);
+  border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: inherit;
+}
+dialog .note { color: var(--muted); font-size: 12px; line-height: 1.6; }
+dialog .btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+#spike-out {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+  padding: 10px; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+#toast {
+  position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%); background: var(--panel); border: 1px solid var(--amber);
+  color: var(--text); border-radius: 999px; padding: 8px 16px; font-size: 13px; z-index: 10;
+}
