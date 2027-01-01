@@ -1074,34 +1074,37 @@ var RoomSim=(function(){
      - ax      : body axis column (feet midpoint) placed at the character's world x
      No multi-frame sprite sheets: walk / idle / talk / coffee are all integer-pixel rig poses. */
   var RIG={
-    ceo:{ color:'#f59e0b', sit:'assets/pixel/bokkyu-sit.png', stride:4.2, half:19, headEnd:35,
+    ceo:{ color:'#f59e0b', sit:'assets/pixel/bokkyu-sit.png', stride:7.5, half:19, headEnd:35,
           master:{src:'assets/pixel/rig/bokkyu-master.png', ax:20, mx:20, splitY:69, legTop:66},
           coffee:{src:'assets/pixel/rig/bokkyu-coffee-master.png', ax:20, mx:21, splitY:69, legTop:66},
           breathOff:0.0, blinkOff:0.35, blinkPeriod:3.7,
           lid:{box:[24,16,3,3], fill:'#9b5645', ink:'#2d1910', line:[[24,18],[25,18],[26,18]]} },
-    yunja:{ color:'#14b8a6', sit:'assets/pixel/yoonja-sit.png', stride:3.8, half:26, headEnd:0,
-          master:{src:'assets/pixel/rig/yoonja-master.png', ax:28, mx:28, splitY:52, legTop:49},
-          coffee:{src:'assets/pixel/rig/yoonja-coffee-master.png', ax:28, mx:28, splitY:52, legTop:49},
+    /* 윤자 = pure round fluffy yellow furball (matches the character photo): one whole-body
+       sprite, no leg slicing (legTop == height) → walk is a soft 0/-1/-2px hop, no limbs. */
+    yunja:{ color:'#14b8a6', sit:'assets/pixel/yoonja-sit.png', stride:8.5, half:26, headEnd:0,
+          master:{src:'assets/pixel/rig/yoonja-master.png', ax:22, mx:22, splitY:44, legTop:44},
+          coffee:{src:'assets/pixel/rig/yoonja-coffee-master.png', ax:22, mx:22, splitY:44, legTop:44},
           breathOff:0.55, blinkOff:1.15, blinkPeriod:4.1,
           eyes:{
-            master:{fill:'#f9cd3d', ink:'#4a3a18',
-              boxes:[[31,14,4,8],[39,13,4,7]],
-              lines:[[[31,17],[32,18],[33,18],[34,17]],[[39,16],[40,17],[41,17],[42,16]]]},
-            coffee:{fill:'#f9cd3d', ink:'#4a3a18',
-              boxes:[[28,14,4,8],[35,13,4,7]],
-              lines:[[[28,17],[29,18],[30,18],[31,17]],[[35,16],[36,17],[37,17],[38,16]]]}
+            master:{fill:'#f9cb37', ink:'#4a3a18',
+              boxes:[[13,14,6,12],[25,14,6,12]],
+              lines:[[[14,19],[15,20],[16,20],[17,19]],[[26,19],[27,20],[28,20],[29,19]]]},
+            coffee:{fill:'#f9cb37', ink:'#4a3a18',
+              boxes:[[13,14,6,12],[25,14,6,12]],
+              lines:[[[14,19],[15,20],[16,20],[17,19]],[[26,19],[27,20],[28,20],[29,19]]]}
           } },
-    muse:{ color:'#8b5cf6', sit:'assets/pixel/malsun-sit.png', stride:6.2, half:23, headEnd:40,
+    muse:{ color:'#8b5cf6', sit:'assets/pixel/malsun-sit.png', stride:9.0, half:23, headEnd:40,
           master:{src:'assets/pixel/rig/malsun-master.png', ax:24, mx:24, splitY:58, legTop:55},
           coffee:{src:'assets/pixel/rig/malsun-coffee-master.png', ax:24, mx:27, splitY:64, legTop:61},
           breathOff:1.0, blinkOff:2.2, blinkPeriod:4.4, glowOff:0.2 }
   };
   /* 4-step integer walk cycle per character: [bodyDy, bodyDx, legL dx, legL dy, legR dx, legR dy]
-     front/back legs alternate +-2..3px, the passing leg lifts 1px, body bobs 0/-1px on the stride. */
+     calm v2: NO sideways torso wobble (bodyDx always 0); ceo/muse shuffle legs only +-1px with a
+     -1px passing lift and a 0/-1px step bob; yunja (no legs) does a soft 0/-1/-2/-1px bounce/hop. */
   var WALK_POSE={
-    ceo:  [[0,0, 3,0,-2,0], [-1,0, 1,-1,-1,0], [0,0,-2,0, 3,0], [-1,0,-1,0, 1,-1]],
-    yunja:[[0,1, 2,0,-1,0], [-1,0, 1,-1, 0,0], [0,-1,-1,0, 2,0], [-1,0, 0,0, 1,-1]],
-    muse: [[0,1, 3,0,-2,0], [-1,0, 1,-1,-1,0], [0,-1,-2,0, 3,0], [-1,0,-1,0, 1,-1]]
+    ceo:  [[0,0, 1,0,-1,0], [-1,0, 0,-1, 0,0], [0,0,-1,0, 1,0], [-1,0, 0,0, 0,-1]],
+    yunja:[[0,0, 0,0, 0,0], [-1,0, 0,0, 0,0], [-2,0, 0,0, 0,0], [-1,0, 0,0, 0,0]],
+    muse: [[0,0, 1,0,-1,0], [-1,0, 0,-1, 0,0], [0,0,-1,0, 1,0], [-1,0, 0,0, 0,-1]]
   };
   /* per-character phase offsets so idle/talk/blink never run in unison */
   var PHASE={ceo:0, yunja:0.37, muse:0.71};
@@ -1112,8 +1115,8 @@ var RoomSim=(function(){
   var DESK={
     ceo:  {x:239, sitX:231, sitTop:195, sitY:281, tagY:297, standX:239, standY:292, visit:[[184,302],[292,300]],
            occ:[[229,229,29,31,6],[218,246,14,8,3],[222,251,6,8,2],[223,254,40,12,5]]},
-    yunja:{x:366, sitX:359, sitTop:191, sitY:249, tagY:290, standX:366, standY:284, visit:[[311,298],[421,300]],
-           occ:[[358,213,25,28,6],[347,227,13,7,3],[350,236,41,13,5]]},
+    yunja:{x:366, sitX:371, sitTop:202, sitY:246, tagY:290, standX:366, standY:284, visit:[[311,298],[421,300]],
+           occ:[[347,227,13,7,3],[350,236,41,13,5]]}, /* round Yoonja covers the chair back itself; only armrest + seat front pass in front */
     muse: {x:492, sitX:479.5, sitTop:163, sitY:241, tagY:265, standX:492, standY:262, visit:[[438,280],[442,298]],
            occ:[[486,191,26,30,6],[476,208,12,7,3],[479,214,37,15,5]]}
   };
@@ -1655,7 +1658,8 @@ var RoomSim=(function(){
         var beat=Math.floor((since+r.breathOff*0.2)/0.28)%4;
         p.bodyDy=(beat===1 || beat===3) ? -1 : 0;
         if(r.headEnd) p.headDy=(beat===1) ? 1 : 0;
-        else p.bodyDx=(beat===1) ? 1 : ((beat===3) ? -1 : 0);
+        /* v2 calm: no sideways torso lean (bodyDx stays 0 for every character); the round
+           Yoonja furball just bounces softly on the same beat */
       } else {
         p.bodyDy=breath;
         var lp=(t+r.blinkOff*0.8)%3.1;
@@ -1699,9 +1703,12 @@ var RoomSim=(function(){
   }
   function drawRigParts(c, r, variant, im, g, baseX, baseY, p){
     var w=im.width, h=im.height;
-    /* legs first (two integer-shifted strips), then the upper body covers their tucked top rows */
-    wctx.drawImage(im, 0, g.legTop, g.mx, h-g.legTop, baseX+p.lDx, baseY+g.legTop+p.lDy, g.mx, h-g.legTop);
-    wctx.drawImage(im, g.mx, g.legTop, w-g.mx, h-g.legTop, baseX+g.mx+p.rDx, baseY+g.legTop+p.rDy, w-g.mx, h-g.legTop);
+    /* legs first (two integer-shifted strips), then the upper body covers their tucked top rows;
+       limb-less sprites (legTop == h, e.g. the round Yoonja furball) skip the strip pass entirely */
+    if(g.legTop < h){
+      wctx.drawImage(im, 0, g.legTop, g.mx, h-g.legTop, baseX+p.lDx, baseY+g.legTop+p.lDy, g.mx, h-g.legTop);
+      wctx.drawImage(im, g.mx, g.legTop, w-g.mx, h-g.legTop, baseX+g.mx+p.rDx, baseY+g.legTop+p.rDy, w-g.mx, h-g.legTop);
+    }
     var bx=baseX+p.bodyDx, by=baseY+p.bodyDy;
     if(r.headEnd && p.headDy){
       wctx.drawImage(im, 0, 0, w, r.headEnd, bx, by+p.headDy, w, r.headEnd);
@@ -1834,7 +1841,7 @@ var RoomSim=(function(){
     var col=RIG[activeKey].color||'#f59e0b';
     var ax, topY;
     if(c.state==='sit'){
-      ax=c.home.x;
+      ax=c.home.sitX;
       topY=c.home.sitY-(imgs.sit[c.key]?imgs.sit[c.key].height:66);
     } else {
       ax=c.x; topY=c.y-rigHeight(c);
