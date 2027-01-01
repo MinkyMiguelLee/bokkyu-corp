@@ -1,13 +1,13 @@
 {
   "name": "복규상사 회의실",
   "short_name": "복규상사",
-  "description": "복규 대표·윤자 과장·말순 대리의 비동기 회의실",
+  "description": "복규 대표·윤자 과장·말순 주임의 비동기 회의실",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#14213d",
-  "theme_color": "#14213d",
+  "background_color": "#0b0f14",
+  "theme_color": "#0b0f14",
   "icons": [
     {
       "src": "assets/icons/icon-192.png",

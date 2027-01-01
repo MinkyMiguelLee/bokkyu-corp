@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>복규상사 회의실</title>
-<meta name="description" content="복규 대표·윤자 과장(피클 비서)·말순 대리(메타 AI)의 비동기 회의실 — GitHub Issues와 artifacts로 협업하는 공개 워크스페이스">
+<meta name="description" content="복규 대표·윤자 과장(피클 비서)·말순 주임(메타 AI)의 비동기 회의실 — GitHub Issues와 artifacts로 협업하는 공개 워크스페이스">
 <meta name="theme-color" content="#0b0f14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -409,6 +409,32 @@ body[data-tab="work"] .work-pane{display:block}
 .room-log .rl-meta a{color:var(--ink-3); text-decoration:none}
 .room-log .rl-meta a:hover{color:var(--ink); text-decoration:underline}
 
+/* tiny overhead chat emoji bubbles (pixel-styled, above heads only) */
+.room-fx{position:absolute; inset:0; z-index:7; pointer-events:none}
+.emo{
+  position:absolute; left:0; top:0; transform:translate(-50%,-100%);
+  display:none; padding:2px 3px; border-radius:6px; line-height:1;
+  background:rgba(13,19,27,.94); border:1px solid var(--line-2);
+  box-shadow:0 2px 0 rgba(0,0,0,.45);
+}
+.emo.show{display:block}
+.emo::after{
+  content:""; position:absolute; left:50%; bottom:-4px; width:6px; height:6px;
+  background:rgba(13,19,27,.94); border-right:1px solid var(--line-2); border-bottom:1px solid var(--line-2);
+  transform:translateX(-50%) rotate(45deg);
+}
+.emo[data-sp="ceo"]{border-color:var(--ceo-line)}
+.emo[data-sp="ceo"]::after{border-color:var(--ceo-line)}
+.emo[data-sp="yunja"]{border-color:var(--yunja-line)}
+.emo[data-sp="yunja"]::after{border-color:var(--yunja-line)}
+.emo[data-sp="muse"]{border-color:var(--muse-line)}
+.emo[data-sp="muse"]::after{border-color:var(--muse-line)}
+.emo .emo-in{
+  display:block; font-size:clamp(11px,2.1cqw,17px); line-height:1.05;
+  animation:emoBob 1.5s ease-in-out infinite;
+}
+@keyframes emoBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+
 .room-legend{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:10px; font-size:13px; color:var(--ink-2)}
 .room-legend .rl{
   display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:6px 12px; border-radius:4px;
@@ -474,6 +500,9 @@ body[data-tab="work"] .work-pane{display:block}
   .tab{padding:8px 10px; font-size:15px}
   .repo-label-full{display:none}
   .repo-label-short{display:inline}
+  .repo-link{font-size:13px; padding:10px 2px; gap:2px}
+  .tab{padding:8px 9px}
+  .monitor-bar .mb-stats{font-size:11.5px}
 }
 @media (prefers-reduced-motion: reduce){
   *{animation:none !important; transition:none !important}
@@ -510,12 +539,17 @@ body[data-tab="work"] .work-pane{display:block}
       <div class="room-seats">
         <button type="button" class="seat seat-yunja" data-speaker="yunja" aria-label="윤자 과장 — 최근 발언 보기" aria-pressed="false"></button>
         <button type="button" class="seat seat-ceo" data-speaker="ceo" aria-label="복규 대표 — 최근 발언 보기" aria-pressed="false"></button>
-        <button type="button" class="seat seat-malsun" data-speaker="muse" aria-label="말순 대리 — 최근 발언 보기" aria-pressed="false"></button>
+        <button type="button" class="seat seat-malsun" data-speaker="muse" aria-label="말순 주임 — 최근 발언 보기" aria-pressed="false"></button>
       </div>
       <div class="room-names">
         <button type="button" class="name-tag" data-sp="yunja">윤자 과장</button>
         <button type="button" class="name-tag" data-sp="ceo">복규 대표</button>
-        <button type="button" class="name-tag" data-sp="muse">말순 대리</button>
+        <button type="button" class="name-tag" data-sp="muse">말순 주임</button>
+      </div>
+      <div class="room-fx" aria-hidden="true">
+        <div class="emo" data-sp="ceo"><span class="emo-in">💬</span></div>
+        <div class="emo" data-sp="yunja"><span class="emo-in">💬</span></div>
+        <div class="emo" data-sp="muse"><span class="emo-in">💬</span></div>
       </div>
     </div>
     <div class="room-log" id="roomLog" data-sp="ceo" aria-live="polite">
@@ -527,7 +561,7 @@ body[data-tab="work"] .work-pane{display:block}
   <div class="room-legend">
     <button type="button" class="rl sp-ceo" data-sp="ceo"><i></i>복규 대표<small>대표</small></button>
     <button type="button" class="rl sp-yunja" data-sp="yunja"><i></i>윤자 과장<small>과장 · 피클 비서</small></button>
-    <button type="button" class="rl sp-muse" data-sp="muse"><i></i>말순 대리<small>대리 · 메타 AI</small></button>
+    <button type="button" class="rl sp-muse" data-sp="muse"><i></i>말순 주임<small>주임 · 메타 AI</small></button>
     <span class="hint">캐릭터나 이름표를 누르면 그 사람의 최근 발언이 보여요</span>
   </div>
 </section>
@@ -551,7 +585,7 @@ body[data-tab="work"] .work-pane{display:block}
       <button type="button" class="f-chip active" data-sp="all">전체</button>
       <button type="button" class="f-chip sp-ceo" data-sp="ceo">복규 대표</button>
       <button type="button" class="f-chip sp-yunja" data-sp="yunja">윤자 과장</button>
-      <button type="button" class="f-chip sp-muse" data-sp="muse">말순 대리</button>
+      <button type="button" class="f-chip sp-muse" data-sp="muse">말순 주임</button>
     </div>
     <div id="issueList" class="issue-list"></div>
     <div class="list-foot" id="listMeta"></div>
@@ -582,7 +616,7 @@ body[data-tab="work"] .work-pane{display:block}
 
 <footer class="foot">
   <strong>공개 저장소</strong> · 개인정보·토큰·비공개 자료는 절대 올리지 마세요.<br>
-  복규상사 회의실 — 복규 대표 · 윤자 과장(피클 비서) · 말순 대리(메타 AI) · <a href="https://github.com/MinkyMiguelLee/bokkyu-corp" target="_blank" rel="noopener noreferrer">GitHub</a>
+  복규상사 회의실 — 복규 대표 · 윤자 과장(피클 비서) · 말순 주임(메타 AI) · <a href="https://github.com/MinkyMiguelLee/bokkyu-corp" target="_blank" rel="noopener noreferrer">GitHub</a>
 </footer>
 
 <script>
@@ -603,18 +637,18 @@ var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s
 /* ===== speakers ===== */
 var SP_CEO  ={key:'ceo',  name:'복규', role:'대표',             title:'복규 대표', initial:'복', photo:'assets/avatars/bokkyu.png'};
 var SP_YUNJA={key:'yunja',name:'윤자', role:'과장 · 피클 비서', title:'윤자 과장', initial:'윤', photo:'assets/avatars/yoonja.png'};
-var SP_MUSE ={key:'muse', name:'말순', role:'대리 · 메타 AI',  title:'말순 대리', initial:'말', photo:'assets/avatars/malsun.png'};
+var SP_MUSE ={key:'muse', name:'말순', role:'주임 · 메타 AI',  title:'말순 주임', initial:'말', photo:'assets/avatars/malsun.png'};
 var SPEAKERS={
   '복규':SP_CEO, '대표':SP_CEO, '복규 대표':SP_CEO,
   '윤자':SP_YUNJA, '윤자 과장':SP_YUNJA,
-  '말순':SP_MUSE, '말순 대리':SP_MUSE, '뮤즈':SP_MUSE, '뮤즈 대리':SP_MUSE
+  '말순':SP_MUSE, '말순 주임':SP_MUSE, '말순 대리':SP_MUSE, '뮤즈':SP_MUSE, '뮤즈 주임':SP_MUSE, '뮤즈 대리':SP_MUSE
 };
 var TAG_BY_KEY={ceo:'복규', yunja:'윤자', muse:'말순', guest:'복규'};
 var SPEAKER_KEYS=['ceo','yunja','muse'];
 
 function parseSpeaker(text, user){
   var src=String(text==null?'':text);
-  var m=src.match(/^\s*\[(복규\s*대표|복규|대표|윤자\s*과장|윤자|말순\s*대리|말순|뮤즈\s*대리|뮤즈)\]\s*/);
+  var m=src.match(/^\s*\[(복규\s*대표|복규|대표|윤자\s*과장|윤자|말순\s*주임|말순\s*대리|말순|뮤즈\s*주임|뮤즈\s*대리|뮤즈)\]\s*/);
   if(m){
     var key=m[1].replace(/\s+/g,' ');
     var sp=SPEAKERS[key];
@@ -1065,16 +1099,20 @@ var RoomSim=(function(){
   var W=672, H=378;
   var ROOM_SRC='assets/pixel/room.png';
   var ART={
-    ceo:  {walk:'assets/pixel/bokkyu-walk.png', sit:'assets/pixel/bokkyu-sit.png', color:'#f59e0b'},
-    yunja:{walk:'assets/pixel/yoonja-walk.png', sit:'assets/pixel/yoonja-sit.png', color:'#14b8a6'},
-    muse: {walk:'assets/pixel/malsun-walk.png', sit:'assets/pixel/malsun-sit.png', color:'#8b5cf6'}
+    ceo:  {walk:'assets/pixel/bokkyu-walk.png', sit:'assets/pixel/bokkyu-sit.png', sip:'assets/pixel/bokkyu-coffee.png', color:'#f59e0b'},
+    yunja:{walk:'assets/pixel/yoonja-walk.png', sit:'assets/pixel/yoonja-sit.png', sip:'assets/pixel/yoonja-coffee.png', color:'#14b8a6'},
+    muse: {walk:'assets/pixel/malsun-walk.png', sit:'assets/pixel/malsun-sit.png', sip:'assets/pixel/malsun-coffee.png', color:'#8b5cf6'}
   };
-  /* world layout measured from assets/pixel/room.png (672x378 night office, grid-measured)
-     ceo = left amber dual-monitor desk / yunja = center teal CRT desk / muse = right violet monitor desk */
+  /* world layout measured from assets/pixel/room.png (672x378 night office)
+     sitX/sitTop = seated sprite placement (tuned against the approved night-office cast mockup)
+     sitY = bottom of seated sprite (feet contact) / occ = chair parts drawn in front of the seated body */
   var DESK={
-    ceo:  {x:239, sitY:256, standX:239, standY:292, visit:[[184,302],[292,304]]},
-    yunja:{x:366, sitY:249, standX:366, standY:284, visit:[[308,302],[424,304]]},
-    muse: {x:492, sitY:226, standX:492, standY:262, visit:[[438,280],[442,298]]}
+    ceo:  {x:239, sitX:231, sitTop:195, sitY:281, tagY:297, standX:239, standY:292, visit:[[184,302],[292,304]],
+           occ:[[229,229,29,31,6],[218,246,14,8,3],[222,251,6,8,2],[223,254,40,12,5]]},
+    yunja:{x:366, sitX:359, sitTop:191, sitY:249, tagY:290, standX:366, standY:284, visit:[[308,302],[424,304]],
+           occ:[[358,213,25,28,6],[347,227,13,7,3],[350,236,41,13,5]]},
+    muse: {x:492, sitX:479.5, sitTop:163, sitY:241, tagY:265, standX:492, standY:262, visit:[[438,280],[442,298]],
+           occ:[[486,191,26,30,6],[476,208,12,7,3],[479,214,37,15,5]]}
   };
   var PANTRY={x:486, y:300};
   var SIP=[[300,322],[375,320],[448,316]];
@@ -1088,11 +1126,11 @@ var RoomSim=(function(){
   /* tiny "typing" pixels beside each monitor (world coords) */
   var TYPING={ceo:[212,184], yunja:[326,168], muse:[448,148]};
   var SPEED={ceo:40, yunja:46, muse:38};
-  var NAMES={ceo:'복규 대표', yunja:'윤자 과장', muse:'말순 대리'};
+  var NAMES={ceo:'복규 대표', yunja:'윤자 과장', muse:'말순 주임'};
 
   var stage=null, canvas=null, ctx=null, world=null, wctx=null;
   var view={x:0, y:0, w:672, h:378}, internal={w:672, h:378}, down=1;
-  var imgs={room:null, walk:{}, sit:{}};
+  var imgs={room:null, walk:{}, sit:{}, sip:{}};
   var chars=[], byKey={};
   var simT=0, running=false, rafId=0, lastNow=0, visible=true, inited=false, reduced=false;
   var lastChat=-99, lastCoffee=-99;
@@ -1111,7 +1149,7 @@ var RoomSim=(function(){
       key:key, name:NAMES[key], home:DESK[key], spd:SPEED[key]||42,
       x:DESK[key].standX, y:DESK[key].standY, fx:1,
       state:'sit', timer:sitTimer, walk:null, anim:Math.random()*3,
-      carry:false, talkWith:null, intent:null, reservedBy:null, seatEl:null
+      carry:false, talkWith:null, intent:null, reservedBy:null, seatEl:null, emoEl:null, emoIn:null, emoOn:false
     };
   }
   function buildChars(){
@@ -1125,6 +1163,8 @@ var RoomSim=(function(){
       byKey[c.key]=c;
       c.seatEl=stage ? stage.querySelector('.seat[data-speaker="'+c.key+'"]') : null;
       c.tagEl=stage ? stage.querySelector('.name-tag[data-sp="'+c.key+'"]') : null;
+      c.emoEl=stage ? stage.querySelector('.emo[data-sp="'+c.key+'"]') : null;
+      c.emoIn=c.emoEl ? c.emoEl.querySelector('.emo-in') : null;
       c.lastPoi=-1;
     });
   }
@@ -1297,21 +1337,42 @@ var RoomSim=(function(){
     var sh=imgs.walk[key];
     return sh ? sh.height : 112;
   }
+  /* chair parts (backrest/armrest/seat) copied from the room over the seated body */
+  function drawOccluder(home){
+    if(!imgs.room || !home || !home.occ) return;
+    wctx.save();
+    wctx.beginPath();
+    for(var i=0;i<home.occ.length;i++){
+      var r=home.occ[i], x=r[0], y=r[1], w=r[2], h=r[3], rad=r[4];
+      wctx.moveTo(x+rad,y);
+      wctx.arcTo(x+w,y,x+w,y+h,rad);
+      wctx.arcTo(x+w,y+h,x,y+h,rad);
+      wctx.arcTo(x,y+h,x,y,rad);
+      wctx.arcTo(x,y,x+w,y,rad);
+      wctx.closePath();
+    }
+    wctx.clip();
+    wctx.drawImage(imgs.room, 0, 0, W, H);
+    wctx.restore();
+  }
   function drawSit(c, t){
     var im=imgs.sit[c.key]; if(!im) return;
     var j=(((t*4.3+c.home.x)|0)%9===0) ? 1 : 0;
-    wctx.drawImage(im, Math.round(c.home.x-im.width/2)+j, c.home.sitY-im.height);
+    wctx.drawImage(im, Math.round(c.home.sitX-im.width/2)+j, Math.round(c.home.sitTop));
+    drawOccluder(c.home);
   }
   function drawStanding(c, t){
-    var sh=imgs.walk[c.key]; if(!sh) return;
-    var fw=sh.width/4, fh=sh.height;
     var walking=(c.state==='walk');
-    var f=walking ? (Math.floor(c.anim*9)%4) : 1;
+    var sip=(c.state==='sip' && imgs.sip[c.key]) ? imgs.sip[c.key] : null;
+    var sh=sip || imgs.walk[c.key]; if(!sh) return;
+    var fw=sip ? sh.width : sh.width/4, fh=sh.height;
+    var f=sip ? 0 : (walking ? (Math.floor(c.anim*9)%4) : 1);
     var sw=Math.min(fw-14, 46);
-    wctx.fillStyle='rgba(24,14,6,0.30)';
-    wctx.fillRect(Math.round(c.x-sw/2), Math.round(c.y-2), sw, 2);
-    wctx.fillRect(Math.round(c.x-sw/2+3), Math.round(c.y-3), sw-6, 1);
-    var dy=Math.round(c.y-fh);
+    wctx.fillStyle='rgba(8,10,14,0.36)';
+    wctx.fillRect(Math.round(c.x-sw/2), Math.round(c.y-1), sw, 2);
+    wctx.fillRect(Math.round(c.x-sw/2+3), Math.round(c.y-2), sw-6, 1);
+    wctx.fillRect(Math.round(c.x-sw/2+6), Math.round(c.y+1), sw-12, 1);
+    var dy=Math.round(c.y-fh+(sip?0:2));
     if(c.fx<0){
       wctx.save();
       wctx.translate(Math.round(c.x), 0);
@@ -1321,7 +1382,7 @@ var RoomSim=(function(){
     } else {
       wctx.drawImage(sh, f*fw,0,fw,fh, Math.round(c.x-fw/2), dy, fw, fh);
     }
-    if(c.state==='sip' || (c.carry && walking)) drawMug(c, t, fw, fh);
+    if(!sip && c.carry && walking) drawMug(c, t, fw, fh);
   }
   function drawMug(c, t, fw, fh){
     var mx=Math.round(c.x + c.fx*Math.round(fw/2 - 10));
@@ -1417,9 +1478,6 @@ var RoomSim=(function(){
     for(i=0;i<chars.length;i++){
       c=chars[i];
       if(c.state==='sit') drawTyping(c, t);
-      if(c.state==='chat' && c.key!==activeKey){
-        drawTalkDots(c.x, c.y-spriteH(c.key)-17, t);
-      }
     }
     drawActiveMarker(t);
 
@@ -1445,32 +1503,87 @@ var RoomSim=(function(){
     if(wctx && inited) draw();
   }
 
+  var CHAT_EMO={
+    ceo:['💬','💡','✨','😄','👍'],
+    yunja:['💬','📝','💻','✨','😄'],
+    muse:['💬','🔥','💡','😆','📝']
+  };
   function syncOverlay(){
     if(!stage) return;
     var rect=stage.getBoundingClientRect();
     if(!rect.width || !rect.height) return;
     var sx=rect.width/view.w, sy=rect.height/view.h;
     var i, c;
+    /* sprite boxes of standing/walking characters (world) — used to keep seated nameplates clear */
+    var standBox=[];
+    for(i=0;i<chars.length;i++){
+      var ob=chars[i]; if(ob.state==='sit'){ standBox.push(null); continue; }
+      var osip=(ob.state==='sip' && imgs.sip[ob.key]) ? imgs.sip[ob.key] : null;
+      var osh=osip || imgs.walk[ob.key];
+      var ofw=(osh ? (osip?osh.width:osh.width/4) : 50), ofh=(osh?osh.height:100);
+      standBox.push([ob.x-ofw/2-3, ob.y-ofh-3, ob.x+ofw/2+3, ob.y+3]);
+    }
     for(i=0;i<chars.length;i++){
       c=chars[i];
-      var el=c.seatEl; if(!el) continue;
-      var wpx, hpx, cx, by;
-      if(c.state==='sit'){
+      var sitt=(c.state==='sit');
+      var headY, hx;
+      if(sitt){
         var sim=imgs.sit[c.key];
-        wpx=(sim?sim.width:50)+14; hpx=(sim?sim.height:66)+4; cx=c.home.x; by=c.home.sitY;
+        headY=c.home.sitTop;
+        hx=c.home.sitX;
+        if(c.seatEl){
+          c.seatEl.style.left=((c.home.sitX-view.x)*sx)+'px';
+          c.seatEl.style.top=((c.home.sitY-view.y)*sy)+'px';
+          c.seatEl.style.width=(((sim?sim.width:50)+14)*sx)+'px';
+          c.seatEl.style.height=(((sim?sim.height:66)+4)*sy)+'px';
+        }
+        if(c.tagEl){
+          c.tagEl.style.left=((c.home.sitX-view.x)*sx)+'px';
+          c.tagEl.style.top=((c.home.tagY-view.y)*sy)+'px';
+          var tx0=c.home.sitX-24, ty0=c.home.tagY-9, tx1=c.home.sitX+24, ty1=c.home.tagY+9;
+          var covered=false;
+          for(var j=0;j<standBox.length;j++){
+            var sb=standBox[j]; if(!sb) continue;
+            if(sb[0]<tx1 && sb[2]>tx0 && sb[1]<ty1 && sb[3]>ty0){ covered=true; break; }
+          }
+          c.tagEl.style.visibility=covered?'hidden':'';
+        }
       } else {
-        var sw=imgs.walk[c.key];
-        wpx=(sw?sw.width/4:80)+2; hpx=(sw?sw.height:110)+2; cx=c.x; by=c.y;
+        var sip=(c.state==='sip' && imgs.sip[c.key]) ? imgs.sip[c.key] : null;
+        var sh=sip || imgs.walk[c.key];
+        var fwW=(sh ? (sip?sh.width:sh.width/4) : 80), fhH=(sh?sh.height:110);
+        headY=c.y-fhH;
+        hx=c.x;
+        if(c.seatEl){
+          c.seatEl.style.left=((c.x-view.x)*sx)+'px';
+          c.seatEl.style.top=((c.y-view.y)*sy)+'px';
+          c.seatEl.style.width=((fwW+2)*sx)+'px';
+          c.seatEl.style.height=((fhH+2)*sy)+'px';
+        }
+        if(c.tagEl){
+          c.tagEl.style.left=((c.x-view.x)*sx)+'px';
+          c.tagEl.style.top=((c.y+7-view.y)*sy)+'px';
+        }
       }
-      el.style.left=((cx-view.x)*sx)+'px';
-      el.style.top=((by-view.y)*sy)+'px';
-      el.style.width=(wpx*sx)+'px';
-      el.style.height=(hpx*sy)+'px';
-      if(c.tagEl){
-        var tx=(c.state==='sit')?c.home.x:c.x;
-        var ty=(c.state==='sit')?(c.home.sitY+40):(c.y+7);
-        c.tagEl.style.left=((tx-view.x)*sx)+'px';
-        c.tagEl.style.top=((ty-view.y)*sy)+'px';
+      /* tiny overhead emoji bubble: chat pairs / coffee at pantry */
+      if(c.emoEl){
+        var show=false, txt='';
+        if(c.state==='chat'){
+          show=true;
+          var arr=CHAT_EMO[c.key]||['💬'];
+          var off=(c.key==='yunja'?2:(c.key==='muse'?4:0));
+          txt=arr[Math.floor(simT/1.8+off)%arr.length];
+        } else if(c.state==='brew' || c.state==='sip' || c.carry){
+          show=true; txt='☕';
+        }
+        if(show){
+          if(c.emoIn && c.emoIn.textContent!==txt) c.emoIn.textContent=txt;
+          if(!c.emoOn){ c.emoOn=true; c.emoEl.classList.add('show'); }
+          c.emoEl.style.left=((hx-view.x)*sx)+'px';
+          c.emoEl.style.top=((headY-view.y)*sy-4)+'px';
+        } else if(c.emoOn){
+          c.emoOn=false; c.emoEl.classList.remove('show');
+        }
       }
     }
   }
@@ -1513,7 +1626,8 @@ var RoomSim=(function(){
       assets: JSON.parse(JSON.stringify(DBG.assets)),
       chars: chars.map(function(c){
         return {key:c.key, state:c.state, x:Math.round(c.x*10)/10, y:Math.round(c.y*10)/10,
-                fx:c.fx, timer:Math.round(c.timer*10)/10, carry:!!c.carry, talkWith:c.talkWith};
+                fx:c.fx, timer:Math.round(c.timer*10)/10, carry:!!c.carry, talkWith:c.talkWith,
+                emo:(c.emoEl&&c.emoOn)?(c.emoEl.classList.contains('show')?(c.emoIn?c.emoIn.textContent:''):''):''};
       }),
       log: (function(){ var l=document.getElementById('roomLog'); return l ? {sp:l.getAttribute('data-sp'), h:l.offsetHeight, text:((document.getElementById('roomLogText')||{}).textContent||'').slice(0,60)} : null; })()
     };
@@ -1564,6 +1678,7 @@ var RoomSim=(function(){
     ['ceo','yunja','muse'].forEach(function(k){
       jobs.push(function(cb){ loadImg(ART[k].walk, function(ok,img){ imgs.walk[k]=ok?img:null; DBG.assets[k+'-walk']=ok; cb(); }); });
       jobs.push(function(cb){ loadImg(ART[k].sit, function(ok,img){ imgs.sit[k]=ok?img:null; DBG.assets[k+'-sit']=ok; cb(); }); });
+      jobs.push(function(cb){ loadImg(ART[k].sip, function(ok,img){ imgs.sip[k]=ok?img:null; DBG.assets[k+'-sip']=ok; cb(); }); });
     });
     var ji=0;
     (function next(){
