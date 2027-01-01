@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>괴수 아포칼립스 — 1인용 AI D&D (복규상회 1호)</title>
+<meta name="description" content="AI GM과 함께하는 1인용 D&D. 폐허 도시에서 거대 괴수를 피해 생존하라.">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="app">
+  <header id="hud">
+    <div class="hud-stats" id="hud-stats"></div>
+    <div class="hud-right">
+      <span id="engine-chip" class="chip">Mock GM</span>
+      <button id="btn-settings" type="button" aria-label="설정">설정</button>
+    </div>
+  </header>
+
+  <section id="scene" data-mood="tense">
+    <div id="scene-art"><span id="scene-label">폐허 거리</span><span id="enemy-label" hidden></span></div>
+    <div id="quest" hidden></div>
+  </section>
+
+  <section id="log" aria-live="polite"></section>
+
+  <section id="choices"></section>
+
+  <form id="input-row">
+    <span id="dice" title="d20">d20</span>
+    <input id="free-input" type="text" placeholder="자유 행동 입력…" autocomplete="off" maxlength="200">
+    <button type="submit">행동</button>
+  </form>
+</main>
+
+<dialog id="settings">
+  <h2>설정</h2>
+  <label class="row"><input type="checkbox" id="opt-mock" checked> Mock GM 모드 (키 없이 테스트)</label>
+  <label>Groq API 키
+    <input type="password" id="key-groq" placeholder="gsk_…" autocomplete="off">
+  </label>
+  <label>Gemini API 키
+    <input type="password" id="key-gemini" placeholder="AIza…" autocomplete="off">
+  </label>
+  <p class="note">키는 이 브라우저의 localStorage에만 보관되며 서버·저장소로 전송되지 않습니다. Groq 무료 한도가 소진되면 Gemini로 자동 전환됩니다.</p>
+  <div class="row btns">
+    <button id="btn-save-keys" type="button">키 저장</button>
+    <button id="btn-delete-keys" type="button">키 삭제</button>
+    <button id="btn-spike" type="button">CORS 스파이크 실행</button>
+  </div>
+  <pre id="spike-out" hidden></pre>
+  <div class="row btns">
+    <button id="btn-reset" type="button">게임 처음부터</button>
+    <button id="btn-close-settings" type="button">닫기</button>
+  </div>
+</dialog>
+
+<div id="toast" hidden></div>
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
