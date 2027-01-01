@@ -1,12 +1,16 @@
 // 복규상사 회의실 서비스 워커 — 앱 셸 캐시, API는 항상 네트워크
-const CACHE = 'bokkyu-corp-v4';
+const CACHE = 'bokkyu-corp-v5';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
-  './assets/icons/icon-192.png', './assets/icons/icon-512.png',
-  './assets/icons/apple-touch-icon.png',
+  './assets/icons/ci-192.png', './assets/icons/ci-512.png',
+  './assets/icons/apple-touch-icon.png', './assets/icons/ci-header.png',
+  './assets/icons/favicon-32.png', './assets/icons/favicon-64.png',
   './assets/pixel/room.png',
-  './assets/pixel/bokkyu-sit.png', './assets/pixel/bokkyu-walk.png', './assets/pixel/bokkyu-coffee.png',
-  './assets/pixel/yoonja-sit.png', './assets/pixel/yoonja-walk.png', './assets/pixel/yoonja-coffee.png',
-  './assets/pixel/malsun-sit.png', './assets/pixel/malsun-walk.png', './assets/pixel/malsun-coffee.png'];
+  './assets/pixel/bokkyu-sit.png', './assets/pixel/bokkyu-idle.png', './assets/pixel/bokkyu-talk.png',
+  './assets/pixel/bokkyu-walk.png', './assets/pixel/bokkyu-coffee-walk.png', './assets/pixel/bokkyu-coffee.png',
+  './assets/pixel/yoonja-sit.png', './assets/pixel/yoonja-idle.png', './assets/pixel/yoonja-talk.png',
+  './assets/pixel/yoonja-walk.png', './assets/pixel/yoonja-coffee-walk.png', './assets/pixel/yoonja-coffee.png',
+  './assets/pixel/malsun-sit.png', './assets/pixel/malsun-idle.png', './assets/pixel/malsun-talk.png',
+  './assets/pixel/malsun-walk.png', './assets/pixel/malsun-coffee-walk.png', './assets/pixel/malsun-coffee.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });

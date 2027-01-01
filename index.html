@@ -11,7 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="복규상사 회의실">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2314213d'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle' fill='%23f59e0b' font-family='sans-serif' font-weight='900'%3E복%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/icons/favicon-64.png">
 <style>
 @font-face{
   font-family:'NeoDunggeunmo';
@@ -63,9 +64,8 @@ button{font-family:inherit}
 .brand{display:flex; align-items:center; gap:11px; min-width:0; flex:1 1 auto}
 .logo{
   flex:0 0 auto; width:40px; height:40px; border-radius:6px;
-  display:grid; place-items:center;
-  background:var(--amber); color:#0b0f14; border:1px solid #000;
-  font-size:21px; line-height:1;
+  display:block; object-fit:cover; image-rendering:pixelated;
+  background:#0b0f14; border:1px solid var(--line-2);
 }
 .brand-text{min-width:0}
 .brand h1{margin:0; font-size:20px; font-weight:normal; line-height:1.25; white-space:nowrap}
@@ -409,32 +409,6 @@ body[data-tab="work"] .work-pane{display:block}
 .room-log .rl-meta a{color:var(--ink-3); text-decoration:none}
 .room-log .rl-meta a:hover{color:var(--ink); text-decoration:underline}
 
-/* tiny overhead chat emoji bubbles (pixel-styled, above heads only) */
-.room-fx{position:absolute; inset:0; z-index:7; pointer-events:none}
-.emo{
-  position:absolute; left:0; top:0; transform:translate(-50%,-100%);
-  display:none; padding:2px 3px; border-radius:6px; line-height:1;
-  background:rgba(13,19,27,.94); border:1px solid var(--line-2);
-  box-shadow:0 2px 0 rgba(0,0,0,.45);
-}
-.emo.show{display:block}
-.emo::after{
-  content:""; position:absolute; left:50%; bottom:-4px; width:6px; height:6px;
-  background:rgba(13,19,27,.94); border-right:1px solid var(--line-2); border-bottom:1px solid var(--line-2);
-  transform:translateX(-50%) rotate(45deg);
-}
-.emo[data-sp="ceo"]{border-color:var(--ceo-line)}
-.emo[data-sp="ceo"]::after{border-color:var(--ceo-line)}
-.emo[data-sp="yunja"]{border-color:var(--yunja-line)}
-.emo[data-sp="yunja"]::after{border-color:var(--yunja-line)}
-.emo[data-sp="muse"]{border-color:var(--muse-line)}
-.emo[data-sp="muse"]::after{border-color:var(--muse-line)}
-.emo .emo-in{
-  display:block; font-size:clamp(11px,2.1cqw,17px); line-height:1.05;
-  animation:emoBob 1.5s ease-in-out infinite;
-}
-@keyframes emoBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-
 .room-legend{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:10px; font-size:13px; color:var(--ink-2)}
 .room-legend .rl{
   display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:6px 12px; border-radius:4px;
@@ -460,7 +434,7 @@ body[data-tab="work"] .work-pane{display:block}
   .win-dots{display:none}
   .brand h1{font-size:18px}
   .brand p{font-size:11px}
-  .brand .logo{width:36px; height:36px; font-size:19px}
+  .brand .logo{width:36px; height:36px}
   .top-actions{gap:6px}
   .tabs{padding:8px 12px}
   .banner{padding:0 12px}
@@ -513,7 +487,7 @@ body[data-tab="work"] .work-pane{display:block}
 <header class="topbar">
   <div class="win-dots" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="brand">
-    <div class="logo" aria-hidden="true">복</div>
+    <img class="logo" src="assets/icons/ci-header.png" alt="" aria-hidden="true">
     <div class="brand-text">
       <h1>복규상사 회의실</h1>
       <p>BOKKYU CORP · 공개 비동기 회의실</p>
@@ -545,11 +519,6 @@ body[data-tab="work"] .work-pane{display:block}
         <button type="button" class="name-tag" data-sp="yunja">윤자 과장</button>
         <button type="button" class="name-tag" data-sp="ceo">복규 대표</button>
         <button type="button" class="name-tag" data-sp="muse">말순 주임</button>
-      </div>
-      <div class="room-fx" aria-hidden="true">
-        <div class="emo" data-sp="ceo"><span class="emo-in">💬</span></div>
-        <div class="emo" data-sp="yunja"><span class="emo-in">💬</span></div>
-        <div class="emo" data-sp="muse"><span class="emo-in">💬</span></div>
       </div>
     </div>
     <div class="room-log" id="roomLog" data-sp="ceo" aria-live="polite">
@@ -1099,10 +1068,14 @@ var RoomSim=(function(){
   var W=672, H=378;
   var ROOM_SRC='assets/pixel/room.png';
   var ART={
-    ceo:  {walk:'assets/pixel/bokkyu-walk.png', sit:'assets/pixel/bokkyu-sit.png', sip:'assets/pixel/bokkyu-coffee.png', color:'#f59e0b'},
-    yunja:{walk:'assets/pixel/yoonja-walk.png', sit:'assets/pixel/yoonja-sit.png', sip:'assets/pixel/yoonja-coffee.png', color:'#14b8a6'},
-    muse: {walk:'assets/pixel/malsun-walk.png', sit:'assets/pixel/malsun-sit.png', sip:'assets/pixel/malsun-coffee.png', color:'#8b5cf6'}
+    ceo:  {idle:'assets/pixel/bokkyu-idle.png', talk:'assets/pixel/bokkyu-talk.png', walk:'assets/pixel/bokkyu-walk.png', coffeeWalk:'assets/pixel/bokkyu-coffee-walk.png', sit:'assets/pixel/bokkyu-sit.png', sip:'assets/pixel/bokkyu-coffee.png', color:'#f59e0b'},
+    yunja:{idle:'assets/pixel/yoonja-idle.png', talk:'assets/pixel/yoonja-talk.png', walk:'assets/pixel/yoonja-walk.png', coffeeWalk:'assets/pixel/yoonja-coffee-walk.png', sit:'assets/pixel/yoonja-sit.png', sip:'assets/pixel/yoonja-coffee.png', color:'#14b8a6'},
+    muse: {idle:'assets/pixel/malsun-idle.png', talk:'assets/pixel/malsun-talk.png', walk:'assets/pixel/malsun-walk.png', coffeeWalk:'assets/pixel/malsun-coffee-walk.png', sit:'assets/pixel/malsun-sit.png', sip:'assets/pixel/malsun-coffee.png', color:'#8b5cf6'}
   };
+  /* sheet frame counts (Step 1 spec): cell width differs per sheet, always slice fw = width/cols */
+  var COLS={idle:4, talk:4, walk:6, coffeeWalk:6, sip:1};
+  /* per-character phase offsets so idle/talk never blink in unison */
+  var PHASE={ceo:0, yunja:0.37, muse:0.71};
   /* world layout measured from assets/pixel/room.png (672x378 night office)
      sitX/sitTop = seated sprite placement (tuned against the approved night-office cast mockup)
      sitY = bottom of seated sprite (feet contact) / occ = chair parts drawn in front of the seated body */
@@ -1130,7 +1103,7 @@ var RoomSim=(function(){
 
   var stage=null, canvas=null, ctx=null, world=null, wctx=null;
   var view={x:0, y:0, w:672, h:378}, internal={w:672, h:378}, down=1;
-  var imgs={room:null, walk:{}, sit:{}, sip:{}};
+  var imgs={room:null, idle:{}, talk:{}, walk:{}, coffeeWalk:{}, sit:{}, sip:{}};
   var chars=[], byKey={};
   var simT=0, running=false, rafId=0, lastNow=0, visible=true, inited=false, reduced=false;
   var lastChat=-99, lastCoffee=-99;
@@ -1149,7 +1122,8 @@ var RoomSim=(function(){
       key:key, name:NAMES[key], home:DESK[key], spd:SPEED[key]||42,
       x:DESK[key].standX, y:DESK[key].standY, fx:1,
       state:'sit', timer:sitTimer, walk:null, anim:Math.random()*3,
-      carry:false, talkWith:null, intent:null, reservedBy:null, seatEl:null, emoEl:null, emoIn:null, emoOn:false
+      carry:false, talkWith:null, intent:null, reservedBy:null, seatEl:null,
+      phase:PHASE[key]||0, walkDist:0, chatStart:0, chatInit:false
     };
   }
   function buildChars(){
@@ -1163,8 +1137,6 @@ var RoomSim=(function(){
       byKey[c.key]=c;
       c.seatEl=stage ? stage.querySelector('.seat[data-speaker="'+c.key+'"]') : null;
       c.tagEl=stage ? stage.querySelector('.name-tag[data-sp="'+c.key+'"]') : null;
-      c.emoEl=stage ? stage.querySelector('.emo[data-sp="'+c.key+'"]') : null;
-      c.emoIn=c.emoEl ? c.emoEl.querySelector('.emo-in') : null;
       c.lastPoi=-1;
     });
   }
@@ -1179,7 +1151,8 @@ var RoomSim=(function(){
     return ms[Math.floor(Math.random()*ms.length)];
   }
   function goTo(c, x, y, next){
-    c.walk={tx:x, ty:y, next:next};
+    c.walk={tx:x, ty:y, next:next, sx:c.x, sy:c.y,
+            total:Math.max(1, Math.hypot(x-c.x, y-c.y)), traveled:0};
     c.state='walk';
     if(Math.abs(x-c.x)>3) c.fx=(x<c.x)?-1:1;
   }
@@ -1252,10 +1225,12 @@ var RoomSim=(function(){
     if(next==='chat'){
       var t=(c.intent && c.intent.with) ? byKey[c.intent.with] : null;
       c.state='chat'; c.timer=4.5+Math.random()*3.5; c.talkWith=t?t.key:null;
+      c.chatStart=simT; c.chatInit=true;
       if(t){
         t.reservedBy=null; t.walk=null; t.intent=null; t.carry=false;
         t.x=t.home.standX; t.y=t.home.standY;
         t.state='chat'; t.timer=c.timer+0.8; t.talkWith=c.key;
+        t.chatStart=simT; t.chatInit=false;
         t.fx=(c.x>=t.x)?1:-1;
         c.fx=(t.x>=c.x)?1:-1;
       }
@@ -1277,12 +1252,21 @@ var RoomSim=(function(){
       var c=chars[i];
       c.anim+=dt;
       if(c.state==='walk' && c.walk){
-        var dx=c.walk.tx-c.x, dy=c.walk.ty-c.y, d=Math.sqrt(dx*dx+dy*dy), s=c.spd*dt;
+        var dx=c.walk.tx-c.x, dy=c.walk.ty-c.y, d=Math.sqrt(dx*dx+dy*dy);
+        /* ease-in/out: slow at departure/arrival, full speed mid-route */
+        var prog=c.walk.total>0 ? Math.min(1, c.walk.traveled/c.walk.total) : 1;
+        var ease=1;
+        if(prog<0.18){ var q=prog/0.18; ease=0.45+0.55*(q*q*(3-2*q)); }
+        else if(prog>0.78){ var q2=(1-prog)/0.22; ease=0.45+0.55*(q2*q2*(3-2*q2)); }
+        var s=c.spd*ease*dt;
         if(d<=s+0.01){
+          c.walkDist+=d;
           c.x=c.walk.tx; c.y=c.walk.ty;
           var nx=c.walk.next; c.walk=null; arrive(c, nx);
         } else {
           c.x+=dx/d*s; c.y+=dy/d*s;
+          c.walk.traveled+=s;
+          c.walkDist+=s; /* frame advance follows real distance: no foot sliding */
           if(dx>2) c.fx=1; else if(dx<-2) c.fx=-1;
         }
         continue;
@@ -1334,8 +1318,41 @@ var RoomSim=(function(){
 
   /* ----- drawing (world space 672x378, hard pixels) ----- */
   function spriteH(key){
-    var sh=imgs.walk[key];
+    var sh=imgs.walk[key] || imgs.idle[key];
     return sh ? sh.height : 112;
+  }
+  /* who is speaking right now: turns swap every ~2.4s, listener keeps an offset talk loop */
+  function chatRole(c){
+    if(c.state!=='chat') return null;
+    var turn=Math.floor(Math.max(0, simT-c.chatStart)/2.4)%2;
+    var speaking=c.chatInit ? (turn===0) : (turn===1);
+    return speaking ? 'speaker' : 'listener';
+  }
+  /* single source of truth for state -> sheet (draw + overlay boxes share it) */
+  function sheetFor(c){
+    var kind;
+    if(c.state==='sip' && imgs.sip[c.key]) kind='sip';
+    else if(c.state==='walk') kind=(c.carry && imgs.coffeeWalk[c.key]) ? 'coffeeWalk' : 'walk';
+    else if(c.state==='chat') kind=imgs.talk[c.key] ? 'talk' : 'idle';
+    else kind=imgs.idle[c.key] ? 'idle' : 'walk'; /* look / stretch / brew */
+    var img=imgs[kind] ? imgs[kind][c.key] : null;
+    if(!img){ kind='walk'; img=imgs.walk[c.key]||null; }
+    return {kind:kind, img:img, cols:COLS[kind]||1};
+  }
+  function frameFor(c, kind){
+    if(kind==='walk' || kind==='coffeeWalk'){
+      /* 6 frames, one frame per ~4.2px travelled (~10fps at normal speed) */
+      return Math.floor(c.walkDist/4.2)%6;
+    }
+    if(kind==='talk'){
+      if(chatRole(c)==='listener'){
+        /* listener: slower loop + half-cycle offset, never in step with the speaker */
+        return (Math.floor((simT+c.phase)/0.32)+2)%4;
+      }
+      return Math.floor((simT+c.phase)/0.2)%4;
+    }
+    if(kind==='idle') return Math.floor((simT+c.phase)/0.2)%4;
+    return 0; /* sip: single frame */
   }
   /* chair parts (backrest/armrest/seat) copied from the room over the seated body */
   function drawOccluder(home){
@@ -1362,41 +1379,25 @@ var RoomSim=(function(){
     drawOccluder(c.home);
   }
   function drawStanding(c, t){
-    var walking=(c.state==='walk');
-    var sip=(c.state==='sip' && imgs.sip[c.key]) ? imgs.sip[c.key] : null;
-    var sh=sip || imgs.walk[c.key]; if(!sh) return;
-    var fw=sip ? sh.width : sh.width/4, fh=sh.height;
-    var f=sip ? 0 : (walking ? (Math.floor(c.anim*9)%4) : 1);
+    var sh=sheetFor(c); if(!sh.img) return;
+    var fw=sh.img.width/sh.cols, fh=sh.img.height;
+    var f=frameFor(c, sh.kind);
     var sw=Math.min(fw-14, 46);
     wctx.fillStyle='rgba(8,10,14,0.36)';
     wctx.fillRect(Math.round(c.x-sw/2), Math.round(c.y-1), sw, 2);
     wctx.fillRect(Math.round(c.x-sw/2+3), Math.round(c.y-2), sw-6, 1);
     wctx.fillRect(Math.round(c.x-sw/2+6), Math.round(c.y+1), sw-12, 1);
-    var dy=Math.round(c.y-fh+(sip?0:2));
+    /* 1px bob on the passing frames (2/5) of the 6-frame walk cycle */
+    var bob=((sh.kind==='walk'||sh.kind==='coffeeWalk') && (f===2||f===5)) ? -1 : 0;
+    var dy=Math.round(c.y-fh+(sh.kind==='sip'?0:2))+bob;
     if(c.fx<0){
       wctx.save();
       wctx.translate(Math.round(c.x), 0);
       wctx.scale(-1,1);
-      wctx.drawImage(sh, f*fw,0,fw,fh, -Math.round(fw/2), dy, fw, fh);
+      wctx.drawImage(sh.img, f*fw,0,fw,fh, -Math.round(fw/2), dy, fw, fh);
       wctx.restore();
     } else {
-      wctx.drawImage(sh, f*fw,0,fw,fh, Math.round(c.x-fw/2), dy, fw, fh);
-    }
-    if(!sip && c.carry && walking) drawMug(c, t, fw, fh);
-  }
-  function drawMug(c, t, fw, fh){
-    var mx=Math.round(c.x + c.fx*Math.round(fw/2 - 10));
-    var my=Math.round(c.y - fh*(c.key==='yoonja' ? 0.30 : 0.50));
-    wctx.fillStyle='#1b1a17'; wctx.fillRect(mx-6, my-6, 13, 13);
-    wctx.fillStyle='#fffdf5'; wctx.fillRect(mx-5, my-5, 9, 10);
-    wctx.fillStyle='#a16207'; wctx.fillRect(mx-5, my-5, 9, 3);
-    wctx.fillStyle='#e7d7b8'; wctx.fillRect(mx-5, my+3, 9, 2);
-    wctx.fillStyle='#1b1a17'; wctx.fillRect(mx+4, my-4, 4, 7);
-    wctx.fillStyle='#fffdf5'; wctx.fillRect(mx+5, my-3, 2, 5);
-    for(var k=0;k<2;k++){
-      var ph=((t*8 + k*3.1)%6);
-      wctx.fillStyle=(ph<4)?'#ffffff':'#c9d6df';
-      wctx.fillRect(mx-3+k*4+((ph|0)%2), my-8-(ph|0), 2, 2);
+      wctx.drawImage(sh.img, f*fw,0,fw,fh, Math.round(c.x-fw/2), dy, fw, fh);
     }
   }
   function drawSteam(x, y, t){
@@ -1408,17 +1409,62 @@ var RoomSim=(function(){
       wctx.fillRect(xx, yy, 2, 2);
     }
   }
-  function drawTalkDots(x, y, t){
-    var n=Math.floor(t*3.2)%4;
-    var bx=Math.round(x), by=Math.round(y);
-    wctx.fillStyle='#1b1a17';
-    wctx.fillRect(bx-8, by-1, 16, 10);
-    wctx.fillRect(bx-2, by+9, 4, 2);
-    wctx.fillRect(bx-1, by+11, 2, 2);
-    wctx.fillStyle='#fffdf5';
-    wctx.fillRect(bx-7, by, 14, 8);
-    wctx.fillStyle='#1b1a17';
-    for(var i=0;i<n;i++) wctx.fillRect(bx-5+i*4, by+3, 2, 2);
+  /* ----- pixel speech bubbles (drawn in-canvas, no HTML emoji) ----- */
+  var BUBBLE_ICONS=['dots','bang','heart','bulb','check'];
+  var ICON_PX={
+    bang:['.XX.','.XX.','.XX.','.XX.','....','.XX.'],
+    heart:['.XX..XX.','XXXX.XXX','XXXXXXXX','.XXXXXX.','..XXXX..','...XX...'],
+    bulb:['..XXXX..','.XYYYYX.','XYWWWWYX','XYWWWWYX','.XYYYYX.','..XXXX..','...XX...'],
+    check:['.......X','......XX','X....XX.','XX..XX..','.XXXX...','..XX....'],
+    coffee:['.X....X.','..X..X..','........','XXXXXXXX','X......X','X.CCCC.X','X......X','.XXXXXX.']
+  };
+  function bubbleKind(c){
+    if(c.state==='chat' && chatRole(c)==='speaker'){
+      var off=(c.key==='yunja'?2:(c.key==='muse'?4:0));
+      return BUBBLE_ICONS[Math.floor(simT/1.8+off)%BUBBLE_ICONS.length];
+    }
+    if(c.state==='brew' || c.state==='sip' || (c.state==='walk' && c.carry)) return 'coffee';
+    return null;
+  }
+  function drawBubble(c, t){
+    var kind=bubbleKind(c); if(!kind) return;
+    var bw=32, bh=24;
+    var headY=c.y-spriteH(c.key);
+    var bob=(Math.floor(t*2+c.phase*4)%2) ? 0 : -1; /* stepped 1px bob */
+    var bx=Math.round(Math.max(2, Math.min(W-bw-2, c.x-bw/2))); /* clamp inside canvas */
+    var by=Math.round(Math.max(2, headY-bh-9+bob));
+    var accent=(ART[c.key]||{}).color||'#f59e0b';
+    /* stepped tail toward the head */
+    var tx=Math.round(Math.max(bx+3, Math.min(bx+bw-5, c.x-1)));
+    wctx.fillStyle='#0d131b';
+    wctx.fillRect(tx-1, by+bh, 4, 2);
+    wctx.fillRect(tx, by+bh+2, 2, 2);
+    wctx.fillStyle=accent;
+    wctx.fillRect(tx, by+bh, 2, 1);
+    /* body: 1px dark outline + speaker accent border + dark interior */
+    wctx.fillStyle='#0d131b'; wctx.fillRect(bx, by, bw, bh);
+    wctx.fillStyle=accent;    wctx.fillRect(bx+1, by+1, bw-2, bh-2);
+    wctx.fillStyle='#11161d'; wctx.fillRect(bx+2, by+2, bw-4, bh-4);
+    var ix=bx+Math.round(bw/2), iy=by+Math.round(bh/2);
+    if(kind==='dots'){
+      var n=Math.floor(t*3.2+c.phase*4)%4;
+      for(var i=0;i<n;i++){
+        wctx.fillStyle='#fffdf5';
+        wctx.fillRect(ix-9+i*7, iy-2, 4, 4);
+      }
+      return;
+    }
+    var rows=ICON_PX[kind]; if(!rows) return;
+    var iw=rows[0].length, ih=rows.length;
+    var ox=ix-iw, oy=iy-ih; /* icons drawn at 2x pixel scale */
+    for(var r=0;r<ih;r++){
+      for(var q=0;q<iw;q++){
+        var ch=rows[r].charAt(q);
+        if(ch==='.') continue;
+        wctx.fillStyle=(ch==='Y')?'#f5c542':((ch==='W')?'#fff3c4':((ch==='C')?'#a16207':'#fffdf5'));
+        wctx.fillRect(ox+q*2, oy+r*2, 2, 2);
+      }
+    }
   }
   function drawTyping(c, t){
     var a=TYPING[c.key]; if(!a) return;
@@ -1480,6 +1526,7 @@ var RoomSim=(function(){
       if(c.state==='sit') drawTyping(c, t);
     }
     drawActiveMarker(t);
+    for(i=0;i<chars.length;i++) drawBubble(chars[i], t);
 
     /* blit world -> visible canvas */
     ctx.clearRect(0,0,internal.w,internal.h);
@@ -1503,11 +1550,6 @@ var RoomSim=(function(){
     if(wctx && inited) draw();
   }
 
-  var CHAT_EMO={
-    ceo:['💬','💡','✨','😄','👍'],
-    yunja:['💬','📝','💻','✨','😄'],
-    muse:['💬','🔥','💡','😆','📝']
-  };
   function syncOverlay(){
     if(!stage) return;
     var rect=stage.getBoundingClientRect();
@@ -1518,9 +1560,8 @@ var RoomSim=(function(){
     var standBox=[];
     for(i=0;i<chars.length;i++){
       var ob=chars[i]; if(ob.state==='sit'){ standBox.push(null); continue; }
-      var osip=(ob.state==='sip' && imgs.sip[ob.key]) ? imgs.sip[ob.key] : null;
-      var osh=osip || imgs.walk[ob.key];
-      var ofw=(osh ? (osip?osh.width:osh.width/4) : 50), ofh=(osh?osh.height:100);
+      var osh=sheetFor(ob);
+      var ofw=(osh.img ? osh.img.width/osh.cols : 50), ofh=(osh.img?osh.img.height:100);
       standBox.push([ob.x-ofw/2-3, ob.y-ofh-3, ob.x+ofw/2+3, ob.y+3]);
     }
     for(i=0;i<chars.length;i++){
@@ -1549,9 +1590,8 @@ var RoomSim=(function(){
           c.tagEl.style.visibility=covered?'hidden':'';
         }
       } else {
-        var sip=(c.state==='sip' && imgs.sip[c.key]) ? imgs.sip[c.key] : null;
-        var sh=sip || imgs.walk[c.key];
-        var fwW=(sh ? (sip?sh.width:sh.width/4) : 80), fhH=(sh?sh.height:110);
+        var sh=sheetFor(c);
+        var fwW=(sh.img ? sh.img.width/sh.cols : 80), fhH=(sh.img?sh.img.height:110);
         headY=c.y-fhH;
         hx=c.x;
         if(c.seatEl){
@@ -1563,26 +1603,6 @@ var RoomSim=(function(){
         if(c.tagEl){
           c.tagEl.style.left=((c.x-view.x)*sx)+'px';
           c.tagEl.style.top=((c.y+7-view.y)*sy)+'px';
-        }
-      }
-      /* tiny overhead emoji bubble: chat pairs / coffee at pantry */
-      if(c.emoEl){
-        var show=false, txt='';
-        if(c.state==='chat'){
-          show=true;
-          var arr=CHAT_EMO[c.key]||['💬'];
-          var off=(c.key==='yunja'?2:(c.key==='muse'?4:0));
-          txt=arr[Math.floor(simT/1.8+off)%arr.length];
-        } else if(c.state==='brew' || c.state==='sip' || c.carry){
-          show=true; txt='☕';
-        }
-        if(show){
-          if(c.emoIn && c.emoIn.textContent!==txt) c.emoIn.textContent=txt;
-          if(!c.emoOn){ c.emoOn=true; c.emoEl.classList.add('show'); }
-          c.emoEl.style.left=((hx-view.x)*sx)+'px';
-          c.emoEl.style.top=((headY-view.y)*sy-4)+'px';
-        } else if(c.emoOn){
-          c.emoOn=false; c.emoEl.classList.remove('show');
         }
       }
     }
@@ -1627,7 +1647,9 @@ var RoomSim=(function(){
       chars: chars.map(function(c){
         return {key:c.key, state:c.state, x:Math.round(c.x*10)/10, y:Math.round(c.y*10)/10,
                 fx:c.fx, timer:Math.round(c.timer*10)/10, carry:!!c.carry, talkWith:c.talkWith,
-                emo:(c.emoEl&&c.emoOn)?(c.emoEl.classList.contains('show')?(c.emoIn?c.emoIn.textContent:''):''):''};
+                sheet:(c.state==='sit'?'sit':sheetFor(c).kind),
+                frame:(c.state==='sit'?0:frameFor(c, sheetFor(c).kind)),
+                role:chatRole(c), bubble:bubbleKind(c)||''};
       }),
       log: (function(){ var l=document.getElementById('roomLog'); return l ? {sp:l.getAttribute('data-sp'), h:l.offsetHeight, text:((document.getElementById('roomLogText')||{}).textContent||'').slice(0,60)} : null; })()
     };
@@ -1646,6 +1668,20 @@ var RoomSim=(function(){
     }
     if(c.state==='sit'){ c.x=c.home.standX; c.y=c.home.standY; }
     if(act==='coffee'){ startCoffee(c); return true; }
+    if(act==='idle'){ c.state='look'; c.timer=30; c.intent={type:'look', look:1}; return true; }
+    if(act==='coffeeWalk'){ c.carry=true; c.intent={type:'coffee'};
+      goTo(c, c.x<336?468:250, 312, 'sip'); return true; }
+    if(act==='chatNow'){
+      var mate=null;
+      for(var i2=0;i2<chars.length;i2++){ if(chars[i2]!==c){ mate=chars[i2]; break; } }
+      if(!mate) return false;
+      mate.walk=null; mate.intent=null; mate.carry=false; mate.reservedBy=null;
+      mate.x=mate.home.standX; mate.y=mate.home.standY;
+      c.x=mate.home.visit[0][0]; c.y=mate.home.visit[0][1];
+      c.intent={type:'chat', with:mate.key};
+      arrive(c, 'chat'); c.timer=30; mate.timer=30;
+      return true;
+    }
     if(act==='chat'){
       var t=pickChatMate(c);
       if(!t){
@@ -1676,7 +1712,10 @@ var RoomSim=(function(){
       function(cb){ loadImg(ROOM_SRC, function(ok,img){ imgs.room=ok?img:null; DBG.assets.room=ok; cb(); }); }
     ];
     ['ceo','yunja','muse'].forEach(function(k){
+      jobs.push(function(cb){ loadImg(ART[k].idle, function(ok,img){ imgs.idle[k]=ok?img:null; DBG.assets[k+'-idle']=ok; cb(); }); });
+      jobs.push(function(cb){ loadImg(ART[k].talk, function(ok,img){ imgs.talk[k]=ok?img:null; DBG.assets[k+'-talk']=ok; cb(); }); });
       jobs.push(function(cb){ loadImg(ART[k].walk, function(ok,img){ imgs.walk[k]=ok?img:null; DBG.assets[k+'-walk']=ok; cb(); }); });
+      jobs.push(function(cb){ loadImg(ART[k].coffeeWalk, function(ok,img){ imgs.coffeeWalk[k]=ok?img:null; DBG.assets[k+'-coffeeWalk']=ok; cb(); }); });
       jobs.push(function(cb){ loadImg(ART[k].sit, function(ok,img){ imgs.sit[k]=ok?img:null; DBG.assets[k+'-sit']=ok; cb(); }); });
       jobs.push(function(cb){ loadImg(ART[k].sip, function(ok,img){ imgs.sip[k]=ok?img:null; DBG.assets[k+'-sip']=ok; cb(); }); });
     });
