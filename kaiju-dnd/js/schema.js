@@ -23,7 +23,8 @@ export function validateTurn(raw, ctx = {}) {
   }
   const choices = Array.isArray(raw.choices)
     ? raw.choices.map(normChoice).filter(Boolean).slice(0, 3) : [];
-  if (!raw.game_over && choices.length === 0) {
+  const ending = raw.game_over === true || raw.outcome === 'clear' || raw.outcome === 'game_over';
+  if (!ending && choices.length === 0) {
     return { ok: false, error: '선택지가 없습니다' };
   }
   const d = (raw.state_delta && typeof raw.state_delta === 'object') ? raw.state_delta : {};
@@ -57,7 +58,9 @@ export function validateTurn(raw, ctx = {}) {
       choices,
       quest_update: typeof raw.quest_update === 'string' && raw.quest_update.trim()
         ? raw.quest_update.trim().slice(0, 120) : null,
-      game_over: raw.game_over === true,
+      game_over: raw.game_over === true || raw.outcome === 'clear' || raw.outcome === 'game_over',
+      outcome: (raw.outcome === 'clear' || raw.outcome === 'game_over') ? raw.outcome
+        : (raw.game_over === true ? 'game_over' : null),
     },
   };
 }
@@ -104,7 +107,9 @@ export function validateSave(raw) {
     parts: clampRange(src.parts, 0, 99, 0), meds: clampRange(src.meds, 0, 99, 0),
     flags: Array.isArray(src.flags)
       ? src.flags.filter(f => typeof f === 'string' && f.trim()).map(f => f.trim().slice(0, 40)).slice(0, 50) : [],
-    game_over: src.game_over === true,
+    game_over: src.game_over === true || src.outcome === 'clear' || src.outcome === 'game_over',
+    outcome: (src.outcome === 'clear' || src.outcome === 'game_over') ? src.outcome
+      : (src.game_over === true ? 'game_over' : null),
   };
   const history = Array.isArray(raw.history)
     ? raw.history.filter(h => h && (h.role === 'user' || h.role === 'assistant')

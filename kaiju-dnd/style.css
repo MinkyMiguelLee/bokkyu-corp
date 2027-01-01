@@ -133,3 +133,27 @@ dialog h3 { margin: 16px 0 4px; font-size: 15px; }
 .preset-card .preset-stats { font-size: 12px; color: var(--teal); }
 #hud { flex-wrap: wrap; }
 .hud-stats { order: 3; width: 100%; }
+
+/* Step 2c: 주사위 결과 분리 + 토스트 위치 + 엔딩 */
+#dice-num { font-size: 22px; }
+#dice.has-result #dice-icon { display: none; }
+#dice.crit-success { border-color: var(--teal); box-shadow: 0 0 10px rgba(79,179,169,.55); }
+#dice.crit-success #dice-num { color: var(--teal); }
+#dice.crit-fail { border-color: var(--red); box-shadow: 0 0 10px rgba(217,83,74,.55); }
+#dice.crit-fail #dice-num { color: var(--red); }
+#toast {
+  top: calc(112px + env(safe-area-inset-top)); bottom: auto;
+  max-width: 92vw; text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,.45);
+}
+#ending {
+  border: 1px solid var(--amber); border-radius: 12px; padding: 16px;
+  background: var(--panel); text-align: center;
+}
+#ending[data-outcome="game_over"] { border-color: var(--red); }
+#ending h2 { margin: 0 0 8px; font-size: 20px; color: var(--amber); }
+#ending[data-outcome="game_over"] h2 { color: var(--red); }
+#ending p { margin: 6px 0; line-height: 1.6; font-size: 14px; }
+#ending-stats { color: var(--muted); font-size: 13px; }
+#btn-restart { margin-top: 10px; border-color: var(--amber); color: var(--amber); padding: 11px 22px; }
+
+#dice-num[hidden] { display: none; }

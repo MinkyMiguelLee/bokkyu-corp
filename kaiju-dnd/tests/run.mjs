@@ -1,4 +1,4 @@
-// Step 2b 단위 테스트 — node kaiju-dnd/tests/run.mjs
+// Step 2c 단위 테스트 — node kaiju-dnd/tests/run.mjs
 import assert from 'node:assert';
 import { validateTurn, extractJson, validateSave } from '../js/schema.js';
 import { SCENES, ENEMIES, ICONS, PORTRAIT, PRESETS } from '../js/config.js';
@@ -37,14 +37,40 @@ await ok('extractJson: 코드펜스·잡담 방어', () => {
   assert.deepEqual(extractJson('설명\n```json\n{"a":1}\n```'), { a: 1 });
   assert.equal(extractJson('JSON 없음'), null);
 });
-await ok('Mock GM: 6턴 전부 스키마 통과 + 선택지 3개', async () => {
+await ok('Mock GM: 오프닝→괴수 조우→클리어까지 완주', async () => {
   const mock = createMockGm();
-  for (let i = 0; i < 6; i++) {
-    const raw = await mock.nextTurn({ roll: i === 1 ? { natural: 20, success: true } : null });
+  const state = { turn: 0, hp: 13, san: 10, scene_id: 'ruined_street', enemy_id: null };
+  const enemies = new Set(); let last = null;
+  for (let i = 0; i < 20 && !last?.game_over; i++) {
+    const raw = await mock.nextTurn({ state, roll: i === 1 ? { natural: 20, success: true } : null });
     const r = validateTurn(raw, {});
     assert.equal(r.ok, true, `turn ${i}: ${r.error}`);
-    assert.equal(r.turn.choices.length, 3);
+    if (!r.turn.game_over) assert.equal(r.turn.choices.length, 3);
+    if (r.turn.enemy_id) enemies.add(r.turn.enemy_id);
+    state.turn += 1; state.scene_id = r.turn.scene_id; state.enemy_id = r.turn.enemy_id;
+    last = r.turn;
   }
+  assert.equal(last.outcome, 'clear');
+  assert.deepEqual([...enemies].sort(), ['stalker', 'swarm', 'titan']);
+  assert.equal(state.turn, 9);
+});
+await ok('Mock GM: 체력 바닥 + 판정 실패 → 게임오버 분기', async () => {
+  const mock = createMockGm();
+  const raw = await mock.nextTurn({
+    state: { turn: 5, hp: 3, san: 8, scene_id: 'rooftop', enemy_id: 'titan' },
+    roll: { natural: 4, success: false },
+  });
+  const r = validateTurn(raw, {});
+  assert.equal(r.ok, true);
+  assert.equal(r.turn.game_over, true);
+  assert.equal(r.turn.outcome, 'game_over');
+  assert.equal(r.turn.choices.length, 0);
+});
+await ok('스키마: outcome 화이트리스트 + game_over 연동', () => {
+  assert.equal(validateTurn({ ...baseTurn, choices: [], outcome: 'clear' }).turn.outcome, 'clear');
+  assert.equal(validateTurn({ ...baseTurn, choices: [], outcome: 'clear' }).turn.game_over, true);
+  assert.equal(validateTurn({ ...baseTurn, outcome: 'win' }).turn.outcome, null);
+  assert.equal(validateTurn({ ...baseTurn, game_over: true, choices: [] }).turn.outcome, 'game_over');
 });
 
 // 어댑터 폴백 테스트용 가짜 fetch/스토리지
@@ -134,6 +160,14 @@ await ok('세이브 검증: 잘못된 형식 거부', () => {
   assert.equal(validateSave(null).ok, false);
   assert.equal(validateSave({ hello: 1 }).ok, false);
   assert.equal(validateSave('text').ok, false);
+});
+
+await ok('세이브 검증: outcome 보존', () => {
+  const r = validateSave({ app: 'kaiju-dnd', version: 1,
+    state: { preset: 'mechanic', turn: 9, scene_id: 'shelter', outcome: 'clear', game_over: true },
+    history: [] });
+  assert.equal(r.state.outcome, 'clear');
+  assert.equal(r.state.game_over, true);
 });
 
 console.log(`\n${passed} tests passed`);

@@ -1,4 +1,4 @@
-// Step 2b 앱 셸 — 에셋 16종 연결 + 프리셋 3종 + 세이브 내보내기/가져오기
+// Step 2c 앱 셸 — 주사위·토스트 폴리시 + 완주 시나리오 + 클리어/게임오버 엔딩
 import { SCENES, ENEMIES, STATS, STORAGE_PREFIX, ICONS, PORTRAIT, PRESETS } from './config.js';
 import { validateTurn, validateSave } from './schema.js';
 import { createMockGm } from './mock-gm.js';
@@ -18,7 +18,7 @@ const freshState = (preset = 'mechanic') => {
     stats: { ...base.stats },
     hp: base.hp, hpMax: base.hpMax, san: base.san, sanMax: base.sanMax, fatigue: 0,
     food: base.food, ammo: base.ammo, parts: base.parts, meds: base.meds,
-    flags: [], game_over: false,
+    flags: [], game_over: false, outcome: null,
   };
 };
 
@@ -101,6 +101,8 @@ function applyTurn(turn) {
   if (turn.quest_update) state.quest = turn.quest_update;
   state.turn += 1;
   state.game_over = turn.game_over || state.hp <= 0 || state.san <= 0;
+  state.outcome = state.hp <= 0 || state.san <= 0 ? 'game_over'
+    : (turn.outcome || (state.game_over ? 'game_over' : null));
   ls.set('save:v1', state); ls.set('history:v1', history.slice(-12));
 }
 
@@ -111,12 +113,43 @@ async function rollDice(choice) {
   const natural = 1 + Math.floor(Math.random() * 20);
   const mod = state.stats[choice.stat] ?? 0;
   const total = natural + mod;
-  dice.classList.remove('rolling'); $('dice-num').textContent = natural;
+  dice.classList.remove('rolling');
+  // 결과 표시 중에는 아이콘의 "20" 글자와 겹치지 않게 아이콘을 숨기고 숫자만 크게 보여준다
+  dice.classList.add('has-result');
+  dice.classList.toggle('crit-success', natural === 20);
+  dice.classList.toggle('crit-fail', natural === 1);
+  const num = $('dice-num'); num.hidden = false; num.textContent = natural;
   const roll = { stat: choice.stat, dc: choice.dc, natural, mod, total, success: total >= choice.dc };
   addLog(`🎲 ${STATS[choice.stat]} 판정: d20=${natural} ${mod >= 0 ? '+' : ''}${mod} = ${total} vs DC ${choice.dc} → ` +
     (natural === 20 ? '대성공!' : natural === 1 ? '대실패!' : roll.success ? '성공' : '실패'), 'roll');
   return roll;
 }
+
+function showEnding() {
+  const clear = state.outcome === 'clear';
+  const box = $('ending');
+  box.hidden = false;
+  box.dataset.outcome = clear ? 'clear' : 'game_over';
+  $('ending-title').textContent = clear ? '생존 성공 — 귀환 완료' : '게임 오버';
+  $('ending-text').textContent = clear
+    ? '대피소로 살아 돌아와 괴수의 이동 패턴까지 기록했습니다. 오늘의 생존 기록이 완성됐습니다.'
+    : '폐허에서 이야기가 멈췄습니다. 프리셋을 바꿔 다시 도전해 보세요.';
+  $('ending-stats').textContent =
+    `${PRESETS[state.preset]?.label || '생존자'} · 턴 ${state.turn} · HP ${state.hp}/${state.hpMax} · ` +
+    `이성 ${state.san}/${state.sanMax} · 식량 ${state.food} · 탄약 ${state.ammo} · 부품 ${state.parts}`;
+  $('free-input').disabled = true;
+  document.querySelector('#input-row button[type="submit"]').disabled = true;
+  box.scrollIntoView({ block: 'nearest' });
+}
+function hideEnding() {
+  $('ending').hidden = true;
+  $('free-input').disabled = false;
+  document.querySelector('#input-row button[type="submit"]').disabled = false;
+  const dice = $('dice');
+  dice.classList.remove('has-result', 'crit-success', 'crit-fail');
+  $('dice-num').hidden = true;
+}
+$('btn-restart').addEventListener('click', () => { hideEnding(); showPresetPicker(); });
 
 async function takeTurn(action, choice = null) {
   if (busy || state.game_over) return;
@@ -148,8 +181,8 @@ async function takeTurn(action, choice = null) {
     $('engine-chip').textContent = engineLabel;
     renderHud();
     if (state.game_over) {
-      addLog('— 이야기가 끝났습니다. 설정에서 처음부터 다시 시작할 수 있습니다. —', 'system');
       renderChoices([]);
+      showEnding();
     } else {
       renderChoices(turn.choices);
     }
@@ -223,7 +256,8 @@ $('import-file').addEventListener('change', async e => {
     $('log').innerHTML = ''; $('settings').close();
     renderHud();
     addLog(`세이브를 가져왔습니다. (${PRESETS[state.preset].label}, 턴 ${state.turn})`, 'system');
-    renderChoices(state.game_over ? [] : [{ label: '주변을 살피며 계속 나아간다', stat: 'dex', dc: 11 }]);
+    if (state.game_over) { renderChoices([]); showEnding(); }
+    else { hideEnding(); renderChoices([{ label: '주변을 살피며 계속 나아간다', stat: 'dex', dc: 11 }]); }
     toast('세이브를 가져왔습니다');
   } catch (err) {
     // 검증 실패 시 현재 상태 무변경
@@ -247,7 +281,7 @@ function showPresetPicker() {
     btn.addEventListener('click', () => {
       state = freshState(id); history = []; mock.reset();
       ls.set('save:v1', state); ls.set('history:v1', history);
-      $('log').innerHTML = ''; $('preset-dialog').close();
+      $('log').innerHTML = ''; hideEnding(); $('preset-dialog').close();
       start();
     });
     list.appendChild(btn);
@@ -269,6 +303,9 @@ function start() {
     addLog('괴수 아포칼립스 — 1인용 AI D&D에 오신 것을 환영합니다. ' +
       (mockMode() ? '지금은 Mock GM 모드입니다. 키 없이 바로 시작할 수 있습니다.' : 'AI GM 모드입니다.'), 'system');
     takeTurn('이야기를 시작한다');
+  } else if (state.game_over) {
+    addLog(`끝난 이야기입니다. (턴 ${state.turn})`, 'system');
+    renderChoices([]); showEnding();
   } else {
     addLog(`이어서 진행합니다. (턴 ${state.turn})`, 'system');
     renderChoices([{ label: '주변을 살피며 계속 나아간다', stat: 'dex', dc: 11 }]);
