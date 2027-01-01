@@ -329,11 +329,11 @@ body[data-tab="work"] .work-pane{display:block}
 .avatar img.ok{opacity:1}
 .avatar img.ok + .av-fallback{visibility:hidden}
 
-/* ---------- moving meeting room (쿼터뷰 픽셀 오피스, 모니터 프레임) ---------- */
+/* ---------- moving meeting room (야간 다크 터미널 오피스, 모니터 프레임) ---------- */
 .room{max-width:1200px; margin:14px auto 0; padding:0 20px}
 .monitor{
   border:1px solid var(--line-2); border-radius:8px; background:#0d131b;
-  padding:0 0 10px;
+  padding:0 0 10px; overflow:hidden;
 }
 .monitor-bar{
   display:flex; align-items:center; gap:10px; padding:8px 12px;
@@ -341,43 +341,21 @@ body[data-tab="work"] .work-pane{display:block}
   white-space:nowrap; overflow:hidden;
 }
 .monitor-bar .win-dots i{width:9px; height:9px}
-.monitor-bar .mb-title{overflow:hidden; text-overflow:ellipsis}
+.monitor-bar .mb-title{overflow:hidden; text-overflow:ellipsis; flex:0 1 auto; min-width:0}
 .monitor-bar .mb-title::before{content:"$ "; color:var(--yunja)}
-.monitor-bar .mb-live{margin-left:auto; color:var(--ok); flex:0 0 auto}
+.monitor-bar .mb-stats{flex:0 0 auto; margin-left:auto; color:var(--ink-2); font-variant-numeric:tabular-nums}
+.monitor-bar .mb-stats b{font-weight:normal; color:var(--amber)}
+.monitor-bar .mb-live{flex:0 0 auto; color:var(--ok)}
 .room-stage{
   position:relative; overflow:hidden; isolation:isolate; border-radius:2px;
   margin:10px 10px 0;
-  border:1px solid #000; background:#101a30;
-  aspect-ratio:672 / 320; touch-action:manipulation;
+  border:1px solid #000; background:#151c26;
+  aspect-ratio:672 / 378; touch-action:manipulation;
   container-type:inline-size;
 }
 .room-canvas{
   position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none;
   image-rendering:pixelated; image-rendering:crisp-edges;
-}
-.room-sign{
-  position:absolute; left:var(--sign-x,50%); top:var(--sign-y,10%); transform:translate(-50%,-50%); z-index:4;
-  display:flex; flex-direction:column; align-items:center; gap:.18em; white-space:nowrap; pointer-events:none;
-  max-width:20cqw; text-align:center;
-  color:#fff; font-size:clamp(4.5px,1.45cqw,13px); line-height:1;
-  text-shadow:1px 1px 0 #0b1428, -1px 0 0 #0b1428, 0 -1px 0 #0b1428, 1px 0 0 #0b1428, 0 1px 0 #0b1428;
-}
-.room-sign .sign-main{display:flex; align-items:center; gap:.3em}
-.room-sign small{font-size:.55em; letter-spacing:.08em; color:#ffd27a; text-shadow:none}
-.room-sign .live-dot{flex:0 0 auto; width:.5em; height:.5em; background:#4ade80; box-shadow:0 0 0 1px #0b1428; animation:roomLive 1.5s steps(1) infinite}
-@keyframes roomLive{0%,55%{opacity:1}56%,100%{opacity:.2}}
-.room-board{
-  position:absolute; left:var(--board-x,89.7%); top:var(--board-y,31%); transform:translate(-50%,-50%); z-index:3;
-  text-align:center; pointer-events:none; line-height:1.2; white-space:nowrap;
-  max-width:16cqw; overflow:hidden;
-  color:#1e3a5f; text-shadow:1px 1px 0 rgba(255,255,255,.85);
-}
-.rb-head{font-size:clamp(4.5px,1cqw,10.5px); letter-spacing:.05em; color:#64748b}
-.rb-live{margin-top:2px; font-size:clamp(5px,1.1cqw,12px); letter-spacing:-.02em; color:#0f766e; white-space:nowrap}
-@container (max-width: 620px){
-  .rb-live{line-height:1.35}
-  .rb-live > span{display:block}
-  .rb-live > .rb-sep{display:none}
 }
 
 .room-seats{position:absolute; inset:0; z-index:5; pointer-events:none}
@@ -391,9 +369,10 @@ body[data-tab="work"] .work-pane{display:block}
 .room-names{position:absolute; inset:0; z-index:6; pointer-events:none}
 .name-tag{
   position:absolute; left:0; top:0; transform:translate(-50%,-50%); pointer-events:auto; cursor:pointer;
-  font-family:inherit; font-size:clamp(9px,1.5cqw,13px); white-space:nowrap;
-  min-height:24px; padding:2px 9px; border-radius:2px; border:1px solid #000;
-  background:#0d131b; color:var(--ink);
+  font-family:inherit; font-size:clamp(9px,1.1cqw,13px); line-height:1.25; white-space:nowrap;
+  min-height:22px; padding:2px 8px; border-radius:2px; border:1px solid #000;
+  background:rgba(13,19,27,.92); color:var(--ink);
+  box-shadow:0 0 0 1px rgba(0,0,0,.5);
 }
 .name-tag[data-sp="ceo"]{border-color:var(--ceo-line); color:var(--ceo)}
 .name-tag[data-sp="yunja"]{border-color:var(--yunja-line); color:var(--yunja)}
@@ -404,30 +383,31 @@ body[data-tab="work"] .work-pane{display:block}
 .name-tag[data-sp="yunja"].active{background:var(--yunja); color:#04211c}
 .name-tag[data-sp="muse"].active{background:var(--muse); color:#160b33}
 
-.room-bubble{
-  position:absolute; z-index:8; left:50%; top:8%; transform:translateX(-50%);
-  width:max-content; max-width:min(320px, 36%); min-width:140px;
-  background:#0d131b; border:1px solid var(--line-2); border-radius:4px;
-  padding:7px 11px 8px;
-  font-size:13.5px; line-height:1.5; pointer-events:none; color:var(--ink);
+/* terminal log strip — 말풍선 대신 픽셀 화면 바깥 터미널 줄 */
+.room-log{
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  margin:8px 10px 0; padding:8px 12px; min-height:46px;
+  border:1px solid var(--line); border-radius:4px; background:#0a0f15;
+  font-size:13.5px; line-height:1.5; color:var(--ink);
 }
-.room-bubble::after{
-  content:""; position:absolute; bottom:-6px; left:50%; width:9px; height:9px;
-  background:#0d131b; border-right:1px solid var(--line-2); border-bottom:1px solid var(--line-2);
-  transform:translateX(-50%) rotate(45deg);
+.room-log .rl-tag{
+  flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; font-size:12px;
+  padding:1px 8px; border-radius:3px; border:1px solid currentColor; white-space:nowrap;
 }
-.room-bubble .rb-tag{
-  display:inline-flex; align-items:center; gap:4px; font-size:12px;
-  padding:1px 8px; border-radius:3px; margin-bottom:3px; border:1px solid currentColor;
+.room-log .rl-tag.sp-ceo{background:var(--ceo-bg); color:var(--ceo)}
+.room-log .rl-tag.sp-yunja{background:var(--yunja-bg); color:var(--yunja)}
+.room-log .rl-tag.sp-muse{background:var(--muse-bg); color:var(--muse)}
+.room-log .rl-tag.sp-guest{background:var(--guest-bg); color:var(--guest)}
+.room-log .rl-text{
+  flex:1 1 160px; min-width:0; overflow-wrap:anywhere; color:var(--ink);
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
 }
-.room-bubble .rb-tag.sp-ceo{background:var(--ceo-bg); color:var(--ceo)}
-.room-bubble .rb-tag.sp-yunja{background:var(--yunja-bg); color:var(--yunja)}
-.room-bubble .rb-tag.sp-muse{background:var(--muse-bg); color:var(--muse)}
-.room-bubble .rb-tag.sp-guest{background:var(--guest-bg); color:var(--guest)}
-.room-bubble .rb-text{color:var(--ink); overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
-.room-bubble .rb-meta{font-size:11.5px; color:var(--ink-3); margin-top:2px; font-variant-numeric:tabular-nums}
-.room-bubble .rb-meta a{color:var(--ink-3); text-decoration:none; pointer-events:auto}
-.room-bubble .rb-meta a:hover{color:var(--ink); text-decoration:underline}
+.room-log .rl-meta{
+  flex:0 0 auto; margin-left:auto; font-size:12px; color:var(--ink-3);
+  white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+.room-log .rl-meta a{color:var(--ink-3); text-decoration:none}
+.room-log .rl-meta a:hover{color:var(--ink); text-decoration:underline}
 
 .room-legend{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:10px; font-size:13px; color:var(--ink-2)}
 .room-legend .rl{
@@ -479,11 +459,11 @@ body[data-tab="work"] .work-pane{display:block}
   /* meeting room, compact */
   .room{margin-top:10px; padding:0 12px}
   .monitor{border-radius:6px}
+  .monitor-bar{gap:8px; padding:7px 10px; font-size:12px}
   .room-stage{margin:8px 8px 0}
-  .room-bubble{max-width:min(250px, 72%); min-width:0; padding:5px 8px 6px; font-size:12px; line-height:1.45}
-  .room-bubble::after{width:8px; height:8px; bottom:-5px}
-  .room-bubble .rb-tag{font-size:11px; padding:0 6px; margin-bottom:2px}
-  .room-bubble .rb-meta{font-size:10.5px}
+  .room-log{margin:8px 8px 0; padding:7px 10px; gap:6px; font-size:12.5px; min-height:44px}
+  .room-log .rl-tag{font-size:11px; padding:0 6px}
+  .room-log .rl-meta{font-size:11px}
   .room-legend{gap:5px; margin-top:8px}
   .room-legend .rl{font-size:13px; padding:6px 10px}
   .room-legend .rl small{display:none}
@@ -519,31 +499,30 @@ body[data-tab="work"] .work-pane{display:block}
 
 <section class="room" aria-label="움직이는 회의실">
   <div class="monitor">
-    <div class="monitor-bar" aria-hidden="true"><span class="win-dots"><i></i><i></i><i></i></span><span class="mb-title">bokkyu-corp — 회의실</span><span class="mb-live">● LIVE</span></div>
-  <div class="room-stage" id="roomStage" data-active="ceo">
-    <canvas id="roomCanvas" class="room-canvas" width="672" height="320" aria-hidden="true"></canvas>
-    <div class="room-sign" aria-hidden="true"><span class="sign-main"><i class="live-dot"></i>복규상사 회의실</span><small>BOKKYU CORP</small></div>
-    <div class="room-board" aria-hidden="true">
-      <div class="rb-head">회의판</div>
-      <div class="rb-live" id="roomBoardLive">안건 —</div>
+    <div class="monitor-bar">
+      <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="mb-title">bokkyu-corp — 회의실</span>
+      <span class="mb-stats" id="roomStats" aria-live="polite">안건 — · 댓글 —</span>
+      <span class="mb-live" aria-hidden="true">● LIVE</span>
     </div>
-    <div class="room-seats">
-      <button type="button" class="seat seat-yunja" data-speaker="yunja" aria-label="윤자 과장 — 최근 발언 보기" aria-pressed="false"></button>
-      <button type="button" class="seat seat-ceo" data-speaker="ceo" aria-label="복규 대표 — 최근 발언 보기" aria-pressed="false"></button>
-      <button type="button" class="seat seat-malsun" data-speaker="muse" aria-label="말순 대리 — 최근 발언 보기" aria-pressed="false"></button>
+    <div class="room-stage" id="roomStage" data-active="ceo">
+      <canvas id="roomCanvas" class="room-canvas" width="672" height="378" aria-hidden="true"></canvas>
+      <div class="room-seats">
+        <button type="button" class="seat seat-yunja" data-speaker="yunja" aria-label="윤자 과장 — 최근 발언 보기" aria-pressed="false"></button>
+        <button type="button" class="seat seat-ceo" data-speaker="ceo" aria-label="복규 대표 — 최근 발언 보기" aria-pressed="false"></button>
+        <button type="button" class="seat seat-malsun" data-speaker="muse" aria-label="말순 대리 — 최근 발언 보기" aria-pressed="false"></button>
+      </div>
+      <div class="room-names">
+        <button type="button" class="name-tag" data-sp="yunja">윤자 과장</button>
+        <button type="button" class="name-tag" data-sp="ceo">복규 대표</button>
+        <button type="button" class="name-tag" data-sp="muse">말순 대리</button>
+      </div>
     </div>
-    <div class="room-names">
-      <button type="button" class="name-tag" data-sp="yunja">윤자 과장</button>
-      <button type="button" class="name-tag" data-sp="ceo">복규 대표</button>
-      <button type="button" class="name-tag" data-sp="muse">말순 대리</button>
+    <div class="room-log" id="roomLog" data-sp="ceo" aria-live="polite">
+      <span class="rl-tag sp-ceo" id="roomLogTag">복규 대표</span>
+      <span class="rl-text" id="roomLogText">회의록을 불러오는 중…</span>
+      <span class="rl-meta" id="roomLogMeta"></span>
     </div>
-
-    <div class="room-bubble" id="roomBubble" data-sp="ceo" aria-live="polite">
-      <span class="rb-tag sp-ceo">복규 대표</span>
-      <div class="rb-text">회의록을 불러오는 중…</div>
-      <div class="rb-meta"></div>
-    </div>
-  </div>
   </div>
   <div class="room-legend">
     <button type="button" class="rl sp-ceo" data-sp="ceo"><i></i>복규 대표<small>대표</small></button>
@@ -1090,32 +1069,34 @@ var RoomSim=(function(){
     yunja:{walk:'assets/pixel/yoonja-walk.png', sit:'assets/pixel/yoonja-sit.png', color:'#14b8a6'},
     muse: {walk:'assets/pixel/malsun-walk.png', sit:'assets/pixel/malsun-sit.png', color:'#8b5cf6'}
   };
-  /* world layout measured from room.png (672x378 quarter-view office) */
+  /* world layout measured from assets/pixel/room.png (672x378 night office, grid-measured)
+     ceo = left amber dual-monitor desk / yunja = center teal CRT desk / muse = right violet monitor desk */
   var DESK={
-    yunja:{x:169, sitY:213, standX:169, standY:257, visit:[[236,262],[104,262]]},
-    ceo:  {x:331, sitY:213, standX:331, standY:257, visit:[[262,262],[400,262]]},
-    muse: {x:492, sitY:213, standX:492, standY:257, visit:[[428,264],[556,270]]}
+    ceo:  {x:239, sitY:256, standX:239, standY:292, visit:[[184,302],[292,304]]},
+    yunja:{x:366, sitY:249, standX:366, standY:284, visit:[[308,302],[424,304]]},
+    muse: {x:492, sitY:226, standX:492, standY:262, visit:[[438,280],[442,298]]}
   };
-  var PANTRY={x:556, y:333};
-  var SIP=[[452,322],[340,330],[248,326]];
+  var PANTRY={x:486, y:300};
+  var SIP=[[300,322],[375,320],[448,316]];
   var POIS=[
-    {x:122, y:276, look:-1},   /* 창가 */
-    {x:566, y:258, look:1},    /* 화이트보드 앞 */
-    {x:110, y:318, look:-1},   /* 화분 옆 */
-    {x:330, y:308, look:0},    /* 한가운데 */
-    {x:212, y:318, look:0}
+    {x:250, y:312, look:-1},   /* 앞쪽 왼편 — 창가·괴수 선반 바라봄 */
+    {x:330, y:308, look:-1},   /* 한가운데 왼쪽 */
+    {x:415, y:310, look:1},    /* 한가운데 오른쪽 — 게시판 쪽 */
+    {x:468, y:302, look:1},    /* 탕비실 앞 */
+    {x:245, y:326, look:0}     /* 화분 옆 */
   ];
+  /* tiny "typing" pixels beside each monitor (world coords) */
+  var TYPING={ceo:[212,184], yunja:[326,168], muse:[448,148]};
   var SPEED={ceo:40, yunja:46, muse:38};
   var NAMES={ceo:'복규 대표', yunja:'윤자 과장', muse:'말순 대리'};
 
-  var stage=null, canvas=null, ctx=null, world=null, wctx=null, bubble=null;
-  var view={x:0, y:28, w:672, h:320}, internal={w:672, h:320}, down=1;
+  var stage=null, canvas=null, ctx=null, world=null, wctx=null;
+  var view={x:0, y:0, w:672, h:378}, internal={w:672, h:378}, down=1;
   var imgs={room:null, walk:{}, sit:{}};
   var chars=[], byKey={};
   var simT=0, running=false, rafId=0, lastNow=0, visible=true, inited=false, reduced=false;
   var lastChat=-99, lastCoffee=-99;
   var activeKey='ceo';
-  var bubbleW=200, bubbleH=70;
   var DBG={assets:{}};
 
   function loadImg(src, cb){
@@ -1379,12 +1360,12 @@ var RoomSim=(function(){
     for(var i=0;i<n;i++) wctx.fillRect(bx-5+i*4, by+3, 2, 2);
   }
   function drawTyping(c, t){
-    var mx=c.home.x-44;
+    var a=TYPING[c.key]; if(!a) return;
     var q=Math.floor(t*7+c.home.x);
     wctx.fillStyle=(q%2)?'#a8e6ff':'#ffe58a';
-    wctx.fillRect(mx-12+((q*3)%24), 126+((q*5)%14), 2, 2);
+    wctx.fillRect(a[0]-12+((q*3)%24), a[1]+((q*5)%12), 2, 2);
     wctx.fillStyle=(q%3===0)?'#ffffff':'#93c5fd';
-    wctx.fillRect(mx-8+((q*7)%18), 121+((q*3)%20), 1, 1);
+    wctx.fillRect(a[0]-8+((q*7)%18), a[1]-4+((q*3)%16), 1, 1);
   }
   function drawActiveMarker(t){
     var c=byKey[activeKey]; if(!c) return;
@@ -1415,15 +1396,14 @@ var RoomSim=(function(){
     if(!wctx) return;
     var t=simT, i, c;
     wctx.imageSmoothingEnabled=false;
-    if(view.y<0){ wctx.fillStyle='#16233f'; wctx.fillRect(0, view.y, W, -view.y); }
-    if(imgs.room) wctx.drawImage(imgs.room, 0, 0);
-    else { wctx.fillStyle='#1b2438'; wctx.fillRect(0,0,W,H); }
+    if(imgs.room) wctx.drawImage(imgs.room, 0, 0, W, H);
+    else { wctx.fillStyle='#151c26'; wctx.fillRect(0,0,W,H); }
 
-    /* coffee machine indicator light */
+    /* espresso machine indicator light (right-bottom pantry counter) */
     wctx.fillStyle=((t*2|0)%2)?'#ff5d5d':'#7a2b2b';
-    wctx.fillRect(620, 300, 2, 2);
-    /* brewing steam at the pantry machine */
-    for(i=0;i<chars.length;i++) if(chars[i].state==='brew'){ drawSteam(637, 296, t); break; }
+    wctx.fillRect(599, 238, 2, 2);
+    /* brewing steam above the espresso machine */
+    for(i=0;i<chars.length;i++) if(chars[i].state==='brew'){ drawSteam(581, 230, t); break; }
 
     /* seated characters (top of the room) */
     for(i=0;i<chars.length;i++){ c=chars[i]; if(c.state==='sit') drawSit(c, t); }
@@ -1451,28 +1431,17 @@ var RoomSim=(function(){
     syncOverlay();
   }
 
-  function measureBubble(){
-    if(!bubble) return;
-    var w=bubble.offsetWidth, h=bubble.offsetHeight;
-    if(w) bubbleW=w;
-    if(h) bubbleH=h;
-  }
-
   function layout(){
     if(!stage) return;
     var rect=stage.getBoundingClientRect();
     var w=rect.width||1100;
-    if(w<620){ view={x:0, y:-140, w:672, h:518}; down=2; internal={w:336, h:259}; }
-    else { view={x:0, y:28, w:672, h:320}; down=1; internal={w:672, h:320}; }
+    view={x:0, y:0, w:W, h:H};
+    if(w<620){ down=2; internal={w:W/2, h:H/2}; }
+    else { down=1; internal={w:W, h:H}; }
     var ar=view.w+' / '+view.h;
     if(stage.style.aspectRatio!==ar) stage.style.aspectRatio=ar;
     if(canvas.width!==internal.w) canvas.width=internal.w;
     if(canvas.height!==internal.h) canvas.height=internal.h;
-    stage.style.setProperty('--sign-x', ((337-view.x)/view.w*100).toFixed(2)+'%');
-    stage.style.setProperty('--sign-y', ((57-view.y)/view.h*100).toFixed(2)+'%');
-    stage.style.setProperty('--board-x', ((603-view.x)/view.w*100).toFixed(2)+'%');
-    stage.style.setProperty('--board-y', ((126-view.y)/view.h*100).toFixed(2)+'%');
-    measureBubble();
     if(wctx && inited) draw();
   }
 
@@ -1499,34 +1468,9 @@ var RoomSim=(function(){
       el.style.height=(hpx*sy)+'px';
       if(c.tagEl){
         var tx=(c.state==='sit')?c.home.x:c.x;
-        var ty=(c.state==='sit')?252:(c.y+7);
+        var ty=(c.state==='sit')?(c.home.sitY+40):(c.y+7);
         c.tagEl.style.left=((tx-view.x)*sx)+'px';
         c.tagEl.style.top=((ty-view.y)*sy)+'px';
-      }
-    }
-    if(bubble){
-      c=byKey[activeKey];
-      if(c){
-        var cx2, topY;
-        if(c.state==='sit'){ cx2=c.home.x; topY=c.home.sitY-(imgs.sit[c.key]?imgs.sit[c.key].height:66); }
-        else { cx2=c.x; topY=c.y-spriteH(c.key); }
-        var px=(cx2-view.x)*sx, py=(topY-view.y)*sy;
-        var minX=bubbleW/2+4, maxX=rect.width-bubbleW/2-4;
-        var left=px;
-        if(left<minX) left=minX;
-        if(left>maxX) left=maxX;
-        if(maxX<minX) left=rect.width/2;
-        var top=py-9-bubbleH;
-        var stripH=(view.y<0) ? (-view.y/view.h*rect.height) : 0;
-        if(stripH>0){
-          if(top+bubbleH>stripH-2) top=Math.max(2, stripH-2-bubbleH);
-          if(top<2) top=2;
-        } else {
-          if(top<4) top=4;
-          if(top+bubbleH>rect.height-4) top=Math.max(4, rect.height-4-bubbleH);
-        }
-        bubble.style.left=Math.round(left)+'px';
-        bubble.style.top=Math.round(top)+'px';
       }
     }
   }
@@ -1557,7 +1501,6 @@ var RoomSim=(function(){
     if(!stage) return;
     var k=stage.getAttribute('data-active');
     if(k) activeKey=k;
-    measureBubble();
     if(wctx && inited) draw();
   }
 
@@ -1572,7 +1515,7 @@ var RoomSim=(function(){
         return {key:c.key, state:c.state, x:Math.round(c.x*10)/10, y:Math.round(c.y*10)/10,
                 fx:c.fx, timer:Math.round(c.timer*10)/10, carry:!!c.carry, talkWith:c.talkWith};
       }),
-      bubble: bubble ? {left:bubble.style.left, top:bubble.style.top, w:bubble.offsetWidth, h:bubble.offsetHeight, sp:bubble.getAttribute('data-sp')} : null
+      log: (function(){ var l=document.getElementById('roomLog'); return l ? {sp:l.getAttribute('data-sp'), h:l.offsetHeight, text:((document.getElementById('roomLogText')||{}).textContent||'').slice(0,60)} : null; })()
     };
   }
   function force(key, act){
@@ -1609,7 +1552,6 @@ var RoomSim=(function(){
     ctx=canvas.getContext('2d');
     world=document.createElement('canvas'); world.width=W; world.height=H;
     wctx=world.getContext('2d'); wctx.imageSmoothingEnabled=false;
-    bubble=document.getElementById('roomBubble');
     buildChars();
     inited=true;
     reduced=!!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1625,7 +1567,7 @@ var RoomSim=(function(){
     });
     var ji=0;
     (function next(){
-      if(ji>=jobs.length){ measureBubble(); draw(); start(); return; }
+      if(ji>=jobs.length){ draw(); start(); return; }
       jobs[ji++](next);
     })();
 
@@ -1675,8 +1617,8 @@ function updateRoom(){
     b.classList.toggle('active', roomPick!=null && b.getAttribute('data-sp')===roomPick);
   });
 
-  var bubble=$('#roomBubble');
-  if(bubble){
+  var log=$('#roomLog');
+  if(log){
     var chosen=roomPick ? (byKey[roomPick]||null) : latest;
     var tagKey, tagText, text, metaHtml='';
     if(chosen){
@@ -1695,19 +1637,21 @@ function updateRoom(){
       tagText=sp.title;
       text=roomPick ? '아직 이 화자의 발언이 없어요.' : '아직 회의록이 없어요. 첫 안건을 기다리는 중이에요.';
     }
-    bubble.setAttribute('data-sp', tagKey);
-    bubble.innerHTML='<span class="rb-tag sp-'+tagKey+'">'+esc(tagText)+'</span>'
-      +'<div class="rb-text">'+esc(text)+'</div>'
-      +'<div class="rb-meta">'+metaHtml+'</div>';
+    log.setAttribute('data-sp', tagKey);
+    var tagEl=$('#roomLogTag'), txtEl=$('#roomLogText'), metaEl=$('#roomLogMeta');
+    if(tagEl){ tagEl.className='rl-tag sp-'+tagKey; tagEl.textContent=tagText; }
+    if(txtEl){ txtEl.textContent=text; }
+    if(metaEl){ metaEl.innerHTML=metaHtml; }
   }
 
-  var live=$('#roomBoardLive');
-  if(live){
+  /* outer monitor header: live stats (안건 N · 댓글 M) */
+  var stats=$('#roomStats');
+  if(stats){
     if(state.issuesAt){
       var cc=state.issues.reduce(function(a,it){ return a+(it.comments||0); },0);
-      live.innerHTML='<span>안건 '+state.issues.length+'</span><span class="rb-sep"> · </span><span>댓글 '+cc+'</span>';
+      stats.innerHTML='안건 <b>'+state.issues.length+'</b> · 댓글 <b>'+cc+'</b>';
     } else {
-      live.textContent='불러오는 중…';
+      stats.textContent='안건 — · 댓글 —';
     }
   }
   RoomSim.onData();
