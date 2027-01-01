@@ -34,8 +34,15 @@
 
   <section id="choices"></section>
 
+  <section id="ending" hidden>
+    <h2 id="ending-title">게임 오버</h2>
+    <p id="ending-text"></p>
+    <p id="ending-stats"></p>
+    <button id="btn-restart" type="button">다시 시작</button>
+  </section>
+
   <form id="input-row">
-    <span id="dice" title="d20"><img id="dice-icon" src="./assets/icon-dice.png" alt="d20"><span id="dice-num">d20</span></span>
+    <span id="dice" title="d20"><img id="dice-icon" src="./assets/icon-dice.png" alt="d20"><span id="dice-num" hidden></span></span>
     <input id="free-input" type="text" placeholder="자유 행동 입력…" autocomplete="off" maxlength="200">
     <button type="submit">행동</button>
   </form>

@@ -67,7 +67,7 @@ export const GM_SCHEMA = {
   type: 'object',
   additionalProperties: false,
   required: ['narration', 'scene_id', 'enemy_id', 'mood', 'check_request',
-             'state_delta', 'choices', 'quest_update', 'game_over'],
+             'state_delta', 'choices', 'quest_update', 'game_over', 'outcome'],
   properties: {
     narration: { type: 'string' },
     scene_id: { type: 'string', enum: Object.keys(SCENES) },
@@ -106,6 +106,7 @@ export const GM_SCHEMA = {
     },
     quest_update: { type: ['string', 'null'] },
     game_over: { type: 'boolean' },
+    outcome: { type: ['string', 'null'], enum: ['clear', 'game_over', null] },
   },
 };
 
@@ -120,4 +121,5 @@ export const SYSTEM_PROMPT = [
   '- scene_id는 ruined_street, subway, rooftop, shelter 중 하나. enemy_id는 swarm, stalker, titan 또는 null.',
   '- 괴수는 정면 처치보다 약점 공략·유인·도주가 정석이 되게 연출한다.',
   '- 자유 입력이 세계관과 무관하면 이야기 안에서 자연스럽게 되돌린다.',
+  '- 이야기가 끝나면 game_over를 true로 하고 outcome에 clear(생존·탈출) 또는 game_over(죽음·붕괴)를 넣는다. 진행 중에는 outcome을 null로 둔다.',
 ].join('\n');
