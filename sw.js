@@ -1,5 +1,5 @@
 // 복규상사 회의실 서비스 워커 — 앱 셸 캐시, API는 항상 네트워크
-const CACHE = 'bokkyu-corp-v7';
+const CACHE = 'bokkyu-corp-v8';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './assets/icons/ci-192.png', './assets/icons/ci-512.png',
   './assets/icons/apple-touch-icon.png', './assets/icons/ci-header.png',
